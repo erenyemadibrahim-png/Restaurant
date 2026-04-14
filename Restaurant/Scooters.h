@@ -1,15 +1,40 @@
 #pragma once
+#include <iostream>
+using namespace std;
 class Scooters
 {
 private:
-	float Speed;
-	float Main_Dur;
 	int ID;
+	float Speed;
+	int Main_Ord;
+	float Main_Dur;
 	int count;
+	int distanceCut;
 public:
-	Scooters();
+	
+	Scooters(int id, float speed, int mainOrd, float mainDur)
+    : ID(id), Speed(speed), Main_Ord(mainOrd), Main_Dur(mainDur),
+      count(0), distanceCut(0)
+{}
 
-	~Scooters();
+	~Scooters(){}
 
+
+
+
+
+
+
+
+	int getID() const{return ID;}
+
+
+
+	void print(ostream& out) const {
+    out << ID;
+}
 };
-
+inline ostream& operator<<(ostream& out, Scooters* s) {
+    s->print(out);
+    return out;
+}
