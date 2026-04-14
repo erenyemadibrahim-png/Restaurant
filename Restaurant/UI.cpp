@@ -38,3 +38,18 @@ void UI::printBusyNoShare(Fit_Tables& t) {
     cout << "------------- Busy No-Share tables [ID, capacity, free seats] ----------------------" << endl;
     t.Print();
 }
+
+// void UI::printFree_Scooters(& S) {
+//     cout << "-------------Available scooters IDs----------------------" << endl;
+//     S.Print();
+// }
+
+// void UI::printMaint_Scooters(& S) {
+//     cout << "-------------In-maintainance scooters IDs----------------------" << endl;
+//     S.Print();
+// }
+
+// void UI::printBack_Scooters(& S) {
+//     cout << "-------------Scooters Back to Restaurant IDs----------------------" << endl;
+//     S.Print();
+// }
