@@ -32,35 +32,36 @@ public:
     seats = s;
     duration = dur;
     canShare = share;
-}
-
+    }
+    
     void setDelivery(float dist) {
     distance = dist;
-}
-
-
-
-
+    }
+    int getTF()
+    {
+        return TF;
+    }
+    int getdistance()
+    {
+      return distance;
+    }
 
     Chefs* getAssignedChef()const{return assignedChef;}
+    void setAssignedChef(Chefs* c) { assignedChef = c; }
     int getID() const{return ID;}
 
+    Scooters* getAssignedScooter() const { return assignedScooter; }
+    void setAssignedScooter(Scooters* s) { assignedScooter = s; }
 
-
-
-
-    void setAssignedChef(Chefs* c) { assignedChef = c; }
-    
-
-
+    OrderType getType() const { return type; }
 
     // general print — for pending/ready lists (just ID is shown per spec)
-void printID(ostream& out) const {
+    void printID(ostream& out) const {
     out << ID;
-}
+    }
 
-// cooking format — [orderID, chefID]
-void printCooking(ostream& out) const {
+    // cooking format — [orderID, chefID]
+    void printCooking(ostream& out) const {
     out << "[" << ID << ", ";
     if (assignedChef)
         out << assignedChef->getID();

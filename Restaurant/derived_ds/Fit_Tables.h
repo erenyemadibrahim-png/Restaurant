@@ -45,7 +45,7 @@ public:
         curr = curr->getNext();
     }
     cout << endl;
-}
+    }
     int getCount(){
         return count;
     }

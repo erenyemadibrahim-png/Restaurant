@@ -5,9 +5,9 @@ class Scooters
 {
 private:
 	int ID;
-	float Speed;
+	int Speed;
 	int Main_Ord;
-	float Main_Dur;
+	int Main_Dur;
 	int count;
 	int distanceCut;
 public:
@@ -19,20 +19,40 @@ public:
 
 	~Scooters(){}
 
-
-
-
-
-
-
-
 	int getID() const{return ID;}
 
+	bool Need_Maint()
+	{
+		return Main_Ord <= count;
+	}
+	int Totaldistance()
+	{
+		return distanceCut;
+	}
+	void AfterMaint()
+	{
+		count = 0;
+	}
+	void Return( int distance)
+	{
+		distanceCut += distance*2 ;
+		count++;
+	}
 
-
+	int getSpeed()
+	{
+		return Speed;
+	}
+	int getMain_Ord()
+	{
+		return Main_Ord;
+	}
+	int getCount() {
+		return count;
+	}
 	void print(ostream& out) const {
     out << ID;
-}
+	}
 };
 inline ostream& operator<<(ostream& out, Scooters* s) {
     s->print(out);

@@ -19,10 +19,15 @@ public:
     void waitForKey();
     
     
-    void printPend_OVC(Pend_OVC& p);
+    void printPending(Pend_OVC& p, LinkedQueue<Orders*>& p_OT, LinkedQueue<Orders*>& p_OVN);
     void printCookOrds(Cook_Ords& c);
     void printFreeTables(Fit_Tables& t);
     void printBusySharable(Fit_Tables& t);
     void printBusyNoShare(Fit_Tables& t);
+    void printFree_Scooters(priQueue<Scooters*>& F);
+    void printMaint_Scooters(LinkedQueue<Scooters*>& M);
+    void printBack_Scooters(priQueue<Scooters*>& B);
+    void printCancelled_orders(LinkedQueue<Orders*>& CO);
+    void printFinished_orders(LinkedQueue<Orders*>& FO);
 };
 

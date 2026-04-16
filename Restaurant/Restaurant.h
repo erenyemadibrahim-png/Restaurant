@@ -17,17 +17,19 @@ class Restaurant{
     Fit_Tables Busy_Sharable;
     Fit_Tables Busy_NoShare;
     priQueue<Orders*> Pend_OVG;
+    LinkedQueue<Orders*>Pend_OT;
+    LinkedQueue<Orders*>Pend_OVN;
     priQueue<Orders*> InServ_Orders;
+    LinkedQueue<Orders*> Cancelled_orders;
+    LinkedQueue<Orders*> Finished_orders;
     Cook_Ords cook_Ords;
     Pend_OVC pend_OVC;
-
+    priQueue<Scooters*> Free_Scooters;
+    priQueue<Scooters*> Back_Scooters;
+    LinkedQueue<Scooters*> Maint_Scooters;
 
     UI ui; 
 public:
-
-
-
-
 
 void runRandomSim();
 };

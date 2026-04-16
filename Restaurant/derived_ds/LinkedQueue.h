@@ -57,6 +57,14 @@ public :
 	bool enqueue(const T& newEntry);
 	bool dequeue(T& frntEntry);  
 	bool peek(T& frntEntry)  const;	
+
+	void Print() const;
+	int getCount() const;
+	void PrintPend_OVN()const;
+	void PrintPend_OT()const;
+	void PrintCancelled() const;
+	void PrintFinished() const;
+
 	~LinkedQueue();
 };
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -183,5 +191,69 @@ LinkedQueue<T>::~LinkedQueue()
 	cout<<"\n Is LinkedQueue Empty now?? ==> "<<boolalpha<<isEmpty();
 	cout<<"\nEnding LinkedQueue destructor..."<<endl;
 }
+template <typename T>
+void LinkedQueue<T>::Print() const {
+	Node<T>* curr = frontPtr;
+	cout << getCount() << " Scooters: ";
+	if (!curr) { cout << "empty" << endl; return; }
+	while (curr) {
+		cout << curr->getItem();
+		if (curr->getNext()) cout << ", ";
+		curr = curr->getNext();
+	}
+	cout << endl;
+}
+template <typename T>
+void LinkedQueue<T>::PrintCancelled() const {
+	Node<T>* curr = frontPtr;
+	cout << getCount() << " Cancelled: ";
+	if (!curr) { cout << "empty" << endl; return; }
+	while (curr) {
+		cout << curr->getItem();
+		if (curr->getNext()) cout << ", ";
+		curr = curr->getNext();
+	}
+	cout << endl;
+}
+template <typename T>
+void LinkedQueue<T>::PrintFinished() const {
+	Node<T>* curr = frontPtr;
+	cout << getCount() << " Finished: ";
+	if (!curr) { cout << "empty" << endl; return; }
+	while (curr) {
+		cout << curr->getItem();
+		if (curr->getNext()) cout << ", ";
+		curr = curr->getNext();
+	}
+	cout << endl;
+}
 
+template <typename T>
+void LinkedQueue<T>::PrintPend_OVN() const {
+	cout << getCount() << " OVN: ";
+	if (!frontPtr) { cout << "empty" << endl; return; }
+	Node<Orders*>* curr = frontPtr;
+	while (curr) {
+		cout << curr->getItem()->getID();  // just ID per spec
+		if (curr->getNext()) cout << ", ";
+		curr = curr->getNext();
+	}
+	cout << endl;
+}
+template <typename T>
+void LinkedQueue<T>::PrintPend_OT() const {
+	cout << getCount() << " OT: ";
+	if (!frontPtr) { cout << "empty" << endl; return; }
+	Node<Orders*>* curr = frontPtr;
+	while (curr) {
+		cout << curr->getItem()->getID();  // just ID per spec
+		if (curr->getNext()) cout << ", ";
+		curr = curr->getNext();
+	}
+	cout << endl;
+}
+template <typename T>
+int LinkedQueue<T>::getCount() const {
+	return count;
+}
 #endif

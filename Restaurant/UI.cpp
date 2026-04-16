@@ -14,9 +14,11 @@ void UI::waitForKey() {
     cin.get();
 }
 
-void UI::printPend_OVC(Pend_OVC& p) {
+void UI::printPending(Pend_OVC& p, LinkedQueue<Orders*>& p_OT, LinkedQueue<Orders*>& p_OVN) {
     cout << "------------- Pending Orders IDs ---------------------" << endl;
     p.Print();
+    p_OT.PrintPend_OT();
+    p_OVN.PrintPend_OVN();
 }
 
 void UI::printCookOrds(Cook_Ords& c) {
@@ -39,17 +41,27 @@ void UI::printBusyNoShare(Fit_Tables& t) {
     t.Print();
 }
 
-// void UI::printFree_Scooters(& S) {
-//     cout << "-------------Available scooters IDs----------------------" << endl;
-//     S.Print();
-// }
+void UI::printFree_Scooters(priQueue<Scooters*>&F) {
+    cout << "-------------Available scooters IDs----------------------" << endl;
+    F.PrintScooter();
+}
 
-// void UI::printMaint_Scooters(& S) {
-//     cout << "-------------In-maintainance scooters IDs----------------------" << endl;
-//     S.Print();
-// }
+void UI::printMaint_Scooters(LinkedQueue<Scooters*>& M) {
+    cout << "-------------In-maintainance scooters IDs----------------------" << endl;
+    M.Print();
+}
 
-// void UI::printBack_Scooters(& S) {
-//     cout << "-------------Scooters Back to Restaurant IDs----------------------" << endl;
-//     S.Print();
-// }
+void UI::printBack_Scooters(priQueue<Scooters*>& B) {
+    cout << "-------------Scooters Back to Restaurant IDs----------------------" << endl;
+    B.PrintScooter();
+}
+
+void UI::printCancelled_orders(LinkedQueue<Orders*>& CO) {
+    cout << "------------ Cancelled Orders IDs ----------------------" << endl;
+    CO.PrintCancelled();
+}
+
+void UI::printFinished_orders(LinkedQueue<Orders*>& FO) {
+    cout << "------------ Finished orders IDs----------------------------" << endl;
+    FO.PrintFinished();
+}

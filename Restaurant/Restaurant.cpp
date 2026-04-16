@@ -2,6 +2,7 @@
 #include "Restaurant.h"
 #include <cstdlib>
 #include <ctime>
+using namespace std;
 
 void Restaurant::runRandomSim() {
     srand(time(0));
@@ -31,12 +32,15 @@ void Restaurant::runRandomSim() {
         Orders* ovg = new Orders(i + 500, OVG, rand()%10+1, rand()%200+50);
         Pend_OVG.enqueue(ovg, rand()%100);
     }
+    // ── 4. Generate 10 Scooters ──
+    for (int i = 1; i <= 10; i++) {
+        Scooters* s = new Scooters(i, 10.0f, 5, 3.0f); // بيانات افتراضية للـ Random
+        Free_Scooters.enqueue(s, s->Totaldistance());
+    }
 
     // ── cancelled and finished temp queues (teammates' lists) ──
     // for now just use plain priQueue to avoid dependency
-    priQueue<Orders*> finished;
-    priQueue<Orders*> cancelled;
-
+ 
     int timestep = 0;
     int totalOrders = 1000;  // 500 OVC + 500 OVG
     int doneCount = 0;
@@ -66,40 +70,85 @@ void Restaurant::runRandomSim() {
                 }
             }
         }
+        //// ── 3.2 cooking → Ready (75% chance, 15 times) ──
+        //for (int i = 0; i < 15; i++) {
+        //    if (rand() % 100 < 75) {
+        //        Orders* cooked = nullptr;
+        //        int pri;
+        //        if (cook_Ords.dequeue(cooked, pri))
+        //            InServ_Orders.enqueue(cooked, rand() % 100);
+        //    }
+        //}
 
-        // ── 3.2 cooking → inservice (75% chance, 15 times) ──
+        // ── 3.2 Ready → inservice (75% chance, 15 times) ──
+        
         for (int i = 0; i < 15; i++) {
             if (rand() % 100 < 75) {
                 Orders* cooked = nullptr;
                 int pri;
+                Scooters* s = nullptr;
+                int spri;
                 if (cook_Ords.dequeue(cooked, pri))
-                    InServ_Orders.enqueue(cooked, rand() % 100);
+                {
+                    if (cooked->getType() == OVG || cooked->getType() == OVC)
+                    {
+                        if (!Free_Scooters.isEmpty())
+                        {
+                            Free_Scooters.dequeue(s, spri);
+
+                            cooked->setAssignedScooter(s);
+                            int timetaken = cooked->getdistance() * 2 / s->getSpeed();
+                            s->Return(cooked->getdistance());
+                            Back_Scooters.enqueue(s, timestep + timetaken);
+                            InServ_Orders.enqueue(cooked, timestep);
+                        }
+                        else
+                        {
+                            cook_Ords.enqueue(cooked, pri);
+                        }
+                        Scooters* sBack = nullptr;
+                        int readyT;
+                        while (Back_Scooters.peek(sBack, readyT) && readyT <= timestep) {
+                            Back_Scooters.dequeue(sBack, readyT);
+                            Free_Scooters.enqueue(sBack, sBack->Totaldistance());
+                        }
+                    }
+                }
             }
         }
 
-        // ── 3.3 inservice → finished (25% chance) ──
-        if (rand() % 100 < 25) {
-            Orders* served = nullptr;
-            int pri;
-            if (InServ_Orders.dequeue(served, pri)) {
-                finished.enqueue(served, timestep);
-                doneCount++;
+        // ── 3.3 inservice → finished ──
+        Orders* served = nullptr;
+        int PRI;
+        if (!InServ_Orders.isEmpty())
+        {
+            if (InServ_Orders.peek(served, PRI)) {
+                if (served->getTF() <= timestep)
+                {
+                    InServ_Orders.dequeue(served, PRI);
+                    Finished_orders.enqueue(served);
+                    doneCount++;
+                }
             }
         }
 
         // ── 3.4 cancel from pend_OVC ──
         Orders* found = nullptr;
-        int randID = rand() % 500 + 1;
-        if (pend_OVC.CancelOrder(randID, found)) {
-            cancelled.enqueue(found, timestep);
+        Orders* front = NULL;
+        if (pend_OVC.peek(front))
+        {
+           if (pend_OVC.CancelOrder(front->getID(), found))
+           {
+            Cancelled_orders.enqueue(found);
             doneCount++;
+           }
         }
 
         // ── 3.5 cancel from cook_Ords ──
         Orders* foundCook = nullptr;
         int randID2 = rand() % 1000 + 1;
         if (cook_Ords.CancelOrder(randID2, foundCook)) {
-            cancelled.enqueue(foundCook, timestep);
+            Cancelled_orders.enqueue(foundCook);
             doneCount++;
         }
 
@@ -119,13 +168,18 @@ void Restaurant::runRandomSim() {
                 Free_Tables.enqueue(bt, bt->getfreeseats());
             }
         }
-
+        
         // ── print your lists ──
-        ui.printPend_OVC(pend_OVC);
+        ui.printPending(pend_OVC, Pend_OT, Pend_OVN);
         ui.printCookOrds(cook_Ords);
         ui.printFreeTables(Free_Tables);
         ui.printBusySharable(Busy_Sharable);
         ui.printBusyNoShare(Busy_NoShare);
+        ui.printFree_Scooters(Free_Scooters);
+        ui.printBack_Scooters( Back_Scooters);
+        ui.printMaint_Scooters(Maint_Scooters);
+        ui.printCancelled_orders(Cancelled_orders);
+        ui.printFinished_orders(Finished_orders);
         ui.waitForKey();
     }
 
