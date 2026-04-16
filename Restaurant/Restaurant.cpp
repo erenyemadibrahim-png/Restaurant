@@ -70,18 +70,15 @@ void Restaurant::runRandomSim() {
                 }
             }
         }
-        //// ── 3.2 cooking → Ready (75% chance, 15 times) ──
-        //for (int i = 0; i < 15; i++) {
-        //    if (rand() % 100 < 75) {
-        //        Orders* cooked = nullptr;
-        //        int pri;
-        //        if (cook_Ords.dequeue(cooked, pri))
-        //            InServ_Orders.enqueue(cooked, rand() % 100);
-        //    }
-        //}
-
-        // ── 3.2 Ready → inservice (75% chance, 15 times) ──
-        
+        // ── 3.2 cooking → Ready (75% chance, 15 times) ──
+        for (int i = 0; i < 15; i++) {
+            if (rand() % 100 < 75) {
+                Orders* cooked = nullptr;
+                int pri;
+                if (cook_Ords.dequeue(cooked, pri))
+                    InServ_Orders.enqueue(cooked, rand() % 100);
+            }
+        }
         for (int i = 0; i < 15; i++) {
             if (rand() % 100 < 75) {
                 Orders* cooked = nullptr;
@@ -116,32 +113,24 @@ void Restaurant::runRandomSim() {
                 }
             }
         }
+ 
 
-        // ── 3.3 inservice → finished ──
-        Orders* served = nullptr;
-        int PRI;
-        if (!InServ_Orders.isEmpty())
-        {
-            if (InServ_Orders.peek(served, PRI)) {
-                if (served->getTF() <= timestep)
-                {
-                    InServ_Orders.dequeue(served, PRI);
-                    Finished_orders.enqueue(served);
-                    doneCount++;
-                }
+        // ── 3.3 inservice → finished (25% chance) ──
+        if (rand() % 100 < 25) {
+            Orders* served = nullptr;
+            int pri;
+            if (InServ_Orders.dequeue(served, pri)) {
+                Finished_orders.enqueue(served);
+                doneCount++;
             }
         }
 
         // ── 3.4 cancel from pend_OVC ──
         Orders* found = nullptr;
-        Orders* front = NULL;
-        if (pend_OVC.peek(front))
-        {
-           if (pend_OVC.CancelOrder(front->getID(), found))
-           {
+        int randID = rand() % 500 + 1;
+        if (pend_OVC.CancelOrder(randID, found)) {
             Cancelled_orders.enqueue(found);
             doneCount++;
-           }
         }
 
         // ── 3.5 cancel from cook_Ords ──
@@ -158,6 +147,8 @@ void Restaurant::runRandomSim() {
             t->setIsSharable(true);
             Busy_Sharable.enqueue(t, t->getfreeseats());
         }
+        
+        
 
         // ── 3.7 busy_sharable → free (50% chance) ──
         if (rand() % 2 == 0) {
