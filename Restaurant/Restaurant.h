@@ -31,6 +31,7 @@ class Restaurant{
     LinkedQueue<Orders*>Pend_ODN;
     LinkedQueue<Chefs*>Free_CS;
     LinkedQueue<Chefs*>Free_CN;
+    LinkedQueue<Action*> ACTIONS_LIST;
 
     UI ui; 
 public:

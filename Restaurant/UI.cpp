@@ -17,8 +17,7 @@ void UI::waitForKey() {
 void UI::printPending(Pend_OVC& p, LinkedQueue<Orders*>& p_OT, LinkedQueue<Orders*>& p_OVN) {
     cout << "------------- Pending Orders IDs ---------------------" << endl;
     p.Print();
-    p_OT.PrintPend_OT();
-    p_OVN.PrintPend_OVN();
+   
 }
 
 void UI::printCookOrds(Cook_Ords& c) {
@@ -43,7 +42,7 @@ void UI::printBusyNoShare(Fit_Tables& t) {
 
 void UI::printFree_Scooters(priQueue<Scooters*>&F) {
     cout << "-------------Available scooters IDs----------------------" << endl;
-    F.PrintScooter();
+    F.Print();
 }
 
 void UI::printMaint_Scooters(LinkedQueue<Scooters*>& M) {
@@ -53,39 +52,21 @@ void UI::printMaint_Scooters(LinkedQueue<Scooters*>& M) {
 
 void UI::printBack_Scooters(priQueue<Scooters*>& B) {
     cout << "-------------Scooters Back to Restaurant IDs----------------------" << endl;
-    B.PrintScooter();
+    B.Print();
 }
 
 void UI::printCancelled_orders(LinkedQueue<Orders*>& CO) {
     cout << "------------ Cancelled Orders IDs ----------------------" << endl;
-    CO.PrintCancelled();
+    CO.Print();
 }
 
 void UI::printFinished_orders(LinkedQueue<Orders*>& FO) {
    cout << "------------- Finished orders IDs----------------------------" << endl;
-    FO.PrintFinished();
+    FO.Print();
 }
 
 void UI::printAvalibale_ChefsID(LinkedQueue<Chefs *> &CS, LinkedQueue<Chefs *> &CN)
 {
  cout << "------------- Available chefs IDs----------------------------" << endl;
- cout << CS.getCount()<<"CS: ";
- LinkedQueue<Chefs *> tempCSlist;
- while (! CS.isEmpty()){
-    Chefs *tempCS;
-     CS.dequeue(tempCS);
-     cout<<tempCS->getID()<<" , ";
-     tempCSlist.enqueue(tempCS);
- }
- CS=tempCSlist;
- cout << endl<<CN.getCount()<<"CN: ";
- LinkedQueue<Chefs *> tempCNlist;
- while (! CN.isEmpty()){
-    Chefs *tempCN;
-     CN.dequeue(tempCN);
-     cout<<tempCN->getID()<<" , ";
-     tempCNlist.enqueue(tempCN);
- }
- CN=tempCNlist;
-
+ 
 }
