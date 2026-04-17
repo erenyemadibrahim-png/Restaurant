@@ -22,8 +22,7 @@ enum ChefType {
     CS, CN
 };
 
-// any other enums or global constants go here too
-// e.g.
+
 const int MAX_TABLES = 100;
 
 #endif
