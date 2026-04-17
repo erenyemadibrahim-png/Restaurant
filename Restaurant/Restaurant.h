@@ -9,6 +9,7 @@
 #include "derived_ds/Pend_OVC.h"
 #include "derived_ds/Fit_Tables.h"
 #include "UI.h"
+#include "Action.h"
 #include <iostream>
 using namespace std;
 
@@ -35,6 +36,32 @@ class Restaurant{
 
     UI ui; 
 public:
+
+//chef management
+void releaseChef(Chefs* chef);
+void assignchef(Orders*o);
+//scooter management
+void releaseScooter(Scooters* s);
+void assignscooter(Orders*o);
+//table management
+void releaseTable(Tables*t);
+void assigntable(Orders*o);
+
+
+//order transitions
+void pendingTOcooking(Orders* o, Chefs*c);
+void cookingTOready(Orders*o);
+void readyTOinservice(Orders*o, Scooters*s);
+void readyTOinservice(Orders*o, Tables*t);   //overloaded
+void inserviceTofinished(Orders*o);
+
+// Cancel transitions
+void pendingTOcancelled(Orders* o);                   
+void cookingTOcancelled(Orders* o, Chefs* chefToRelease); 
+
+
+
+
 
 void runRandomSim();
 };
