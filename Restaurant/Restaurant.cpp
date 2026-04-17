@@ -35,7 +35,16 @@ void Restaurant::releaseChef(Orders*o){
 }
 
 void Restaurant::releaseTable(Orders*o){
-    Tables*t=o->getAssignedTable();
+    Tables*t=o->getAssignedTable();     
     o->setAssignedTable(nullptr);
+    int seats= o->getSeats();
+    t->setfreeseats(seats+t->getfreeseats());
+    if(t->getcapacity()==t->getfreeseats()){
+        if
+        Free_Tables.enqueue(t,-t->getfreeseats());  //negative beacause priqueue is descending not ascending
+    }
+    else{
+    
+    }
     
 }
