@@ -51,8 +51,7 @@ void assigntable(Orders*o);
 //order transitions
 void pendingTOcooking(Orders* o, Chefs*c);
 void cookingTOready(Orders*o);
-void readyTOinservice(Orders*o, Scooters*s);
-void readyTOinservice(Orders*o, Tables*t);   //overloaded
+void readyTOinservice(Orders*o);
 void inserviceTofinished(Orders*o);
 
 // Cancel transitions

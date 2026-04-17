@@ -58,6 +58,9 @@ public:
 
     OrderType getType() const { return type; }
 
+
+    int getSeats()const{return seats;}
+
     // general print — for pending/ready lists (just ID is shown per spec)
     void printID(ostream& out) const {
     out << ID;

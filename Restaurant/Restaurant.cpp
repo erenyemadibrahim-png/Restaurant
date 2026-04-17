@@ -35,5 +35,7 @@ void Restaurant::releaseChef(Orders*o){
 }
 
 void Restaurant::releaseTable(Orders*o){
+    Tables*t=o->getAssignedTable();
+    o->setAssignedTable(nullptr);
     
 }
