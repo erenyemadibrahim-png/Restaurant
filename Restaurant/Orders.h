@@ -56,7 +56,6 @@ public:
     Tables* getAssignedTable()const{return assignedTable;}
     void setAssignedTable(Tables*t){assignedTable=t;}
 
-
     bool getCanshare()const{return canShare;}
 
     OrderType getType() const { return type; }

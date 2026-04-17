@@ -40,7 +40,7 @@ void Restaurant::releaseTable(Orders*o){
     int seats= o->getSeats();
     t->setfreeseats(seats+t->getfreeseats());
     if(t->getcapacity()==t->getfreeseats()){
-        if
+        if(o->getCanshare())
         Free_Tables.enqueue(t,-t->getfreeseats());  //negative beacause priqueue is descending not ascending
     }
     else{
