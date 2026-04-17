@@ -62,6 +62,30 @@ void UI::printCancelled_orders(LinkedQueue<Orders*>& CO) {
 }
 
 void UI::printFinished_orders(LinkedQueue<Orders*>& FO) {
-    cout << "------------ Finished orders IDs----------------------------" << endl;
+   cout << "------------- Finished orders IDs----------------------------" << endl;
     FO.PrintFinished();
+}
+
+void UI::printAvalibale_ChefsID(LinkedQueue<Chefs *> &CS, LinkedQueue<Chefs *> &CN)
+{
+ cout << "------------- Available chefs IDs----------------------------" << endl;
+ cout << CS.getCount()<<"CS: ";
+ LinkedQueue<Chefs *> tempCSlist;
+ while (! CS.isEmpty()){
+    Chefs *tempCS;
+     CS.dequeue(tempCS);
+     cout<<tempCS->getID()<<" , ";
+     tempCSlist.enqueue(tempCS);
+ }
+ CS=tempCSlist;
+ cout << endl<<CN.getCount()<<"CN: ";
+ LinkedQueue<Chefs *> tempCNlist;
+ while (! CN.isEmpty()){
+    Chefs *tempCN;
+     CN.dequeue(tempCN);
+     cout<<tempCN->getID()<<" , ";
+     tempCNlist.enqueue(tempCN);
+ }
+ CN=tempCNlist;
+
 }

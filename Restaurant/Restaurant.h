@@ -27,6 +27,10 @@ class Restaurant{
     priQueue<Scooters*> Free_Scooters;
     priQueue<Scooters*> Back_Scooters;
     LinkedQueue<Scooters*> Maint_Scooters;
+    LinkedQueue<Orders*>Pend_ODG;
+    LinkedQueue<Orders*>Pend_ODN;
+    LinkedQueue<Chefs*>Free_CS;
+    LinkedQueue<Chefs*>Free_CN;
 
     UI ui; 
 public:

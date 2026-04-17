@@ -58,12 +58,12 @@ public :
 	bool dequeue(T& frntEntry);  
 	bool peek(T& frntEntry)  const;	
 
-	void Print() const;
+	//void Print() const;
 	int getCount() const;
-	void PrintPend_OVN()const;
-	void PrintPend_OT()const;
-	void PrintCancelled() const;
-	void PrintFinished() const;
+	//void PrintPend_OVN()const;
+	//void PrintPend_OT()const;
+	//void PrintCancelled() const;
+	//void PrintFinished() const;
 
 	~LinkedQueue();
 };

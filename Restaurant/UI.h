@@ -29,5 +29,6 @@ public:
     void printBack_Scooters(priQueue<Scooters*>& B);
     void printCancelled_orders(LinkedQueue<Orders*>& CO);
     void printFinished_orders(LinkedQueue<Orders*>& FO);
+    void printAvalibale_ChefsID (LinkedQueue<Chefs*>& CS , LinkedQueue<Chefs*>& CN);
 };
 
