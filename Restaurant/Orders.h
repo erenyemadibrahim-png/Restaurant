@@ -53,6 +53,9 @@ public:
     Scooters* getAssignedScooter() const { return assignedScooter; }
     void setAssignedScooter(Scooters* s) { assignedScooter = s; }
 
+    Tables* getAssignedTable()const{return assignedTable;}
+    void setAssignedTable(Tables*t){assignedTable=t;}
+
     OrderType getType() const { return type; }
 
     // general print — for pending/ready lists (just ID is shown per spec)

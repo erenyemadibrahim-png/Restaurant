@@ -38,13 +38,13 @@ class Restaurant{
 public:
 
 //chef management
-void releaseChef(Chefs* chef);
+void releaseChef(Orders* chef);
 void assignchef(Orders*o);
 //scooter management
-void releaseScooter(Scooters* s);
+void releaseScooter(Orders* s);
 void assignscooter(Orders*o);
 //table management
-void releaseTable(Tables*t);
+void releaseTable(Orders*t);
 void assigntable(Orders*o);
 
 
