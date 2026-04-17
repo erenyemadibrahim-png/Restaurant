@@ -1,13 +1,14 @@
-#pragma once
+﻿#pragma once
 #include "priNode.h"
-
+#include <iostream>
+using namespace std;
 
 //This class impelements the priority queue as a sorted list (Linked List)
 //The item with highest priority is at the front of the queue
 template <typename T>
 class priQueue
 {
-    protected:
+protected:
     priNode<T>* head;
     int count;
 public:
@@ -56,7 +57,7 @@ public:
         if (isEmpty())
             return false;
 
-        topEntry = head->getItem();
+        topEntry = head->getItem(pri);
         pri = head->getPri();
         return true;
     }
@@ -66,5 +67,18 @@ public:
     }
     int getCount() const {
     return count;
-}
+    }
+    void PrintScooter() {
+        int PRI;
+        cout << getCount() << " Scooters: ";
+        priNode<T>* curr = head; // Declare curr here
+        if (!curr) { cout << "empty" << endl; return; }
+        while (curr) {
+            cout << curr->getItem(PRI);  // calls operator<< → [T7, 8, 3]
+            if (curr->getNext()) cout << ", ";
+            curr = curr->getNext();
+        }
+        cout << endl;
+    }
+
 };

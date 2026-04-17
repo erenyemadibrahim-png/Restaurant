@@ -1,0 +1,64 @@
+﻿  Chefs.cpp
+  Pend_OVC.cpp
+D:\Restaurant\Restaurant\Scooters.h(16,20): warning C4244: 'initializing': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'derived_ds/Pend_OVC.cpp')
+  
+D:\Restaurant\Restaurant\Scooters.h(16,56): warning C4244: 'initializing': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'derived_ds/Pend_OVC.cpp')
+  
+D:\Restaurant\Restaurant\Orders.h(46,14): warning C4244: 'return': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'derived_ds/Pend_OVC.cpp')
+  
+  main.cpp
+D:\Restaurant\Restaurant\Scooters.h(16,20): warning C4244: 'initializing': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'main.cpp')
+  
+D:\Restaurant\Restaurant\Scooters.h(16,56): warning C4244: 'initializing': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'main.cpp')
+  
+D:\Restaurant\Restaurant\Orders.h(46,14): warning C4244: 'return': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'main.cpp')
+  
+  Orders.cpp
+D:\Restaurant\Restaurant\Scooters.h(16,20): warning C4244: 'initializing': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'Orders.cpp')
+  
+D:\Restaurant\Restaurant\Scooters.h(16,56): warning C4244: 'initializing': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'Orders.cpp')
+  
+D:\Restaurant\Restaurant\Orders.h(46,14): warning C4244: 'return': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'Orders.cpp')
+  
+  Restaurant.cpp
+D:\Restaurant\Restaurant\Scooters.h(16,20): warning C4244: 'initializing': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'Restaurant.cpp')
+  
+D:\Restaurant\Restaurant\Scooters.h(16,56): warning C4244: 'initializing': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'Restaurant.cpp')
+  
+D:\Restaurant\Restaurant\Orders.h(46,14): warning C4244: 'return': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'Restaurant.cpp')
+  
+D:\Restaurant\Restaurant\Restaurant.cpp(8,15): warning C4244: 'argument': conversion from 'time_t' to 'unsigned int', possible loss of data
+D:\Restaurant\Restaurant\Restaurant.cpp(29,65): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
+D:\Restaurant\Restaurant\Restaurant.cpp(32,71): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
+  Scooters.cpp
+D:\Restaurant\Restaurant\Scooters.h(16,20): warning C4244: 'initializing': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'Scooters.cpp')
+  
+D:\Restaurant\Restaurant\Scooters.h(16,56): warning C4244: 'initializing': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'Scooters.cpp')
+  
+  Tables.cpp
+  UI.cpp
+D:\Restaurant\Restaurant\Scooters.h(16,20): warning C4244: 'initializing': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'UI.cpp')
+  
+D:\Restaurant\Restaurant\Scooters.h(16,56): warning C4244: 'initializing': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'UI.cpp')
+  
+D:\Restaurant\Restaurant\Orders.h(46,14): warning C4244: 'return': conversion from 'float' to 'int', possible loss of data
+  (compiling source file 'UI.cpp')
+  
+  Generating Code...
+  Restaurant.vcxproj -> D:\Restaurant\Restaurant\x64\Debug\Restaurant.exe
