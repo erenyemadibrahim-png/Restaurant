@@ -33,8 +33,6 @@ public:
         }
         return nullptr;
     }
-
-
     Tables* removeByID(int tableID) {
     priNode<Tables*>* curr = head;
     priNode<Tables*>* prev = nullptr;
@@ -56,7 +54,6 @@ public:
     }
     return nullptr; // not found
 }
-    
     void Print() {
     int PRI;
     cout << getCount() << " tables: ";

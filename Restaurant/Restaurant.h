@@ -33,6 +33,9 @@ class Restaurant{
     LinkedQueue<Chefs*>Free_CS;
     LinkedQueue<Chefs*>Free_CN;
     LinkedQueue<Action*> ACTIONS_LIST;
+    LinkedQueue<Orders*> RDY_OD;
+    LinkedQueue<Orders*> RDY_OT;
+    RDY_OV RDY_ov;
 
     UI ui; 
 public:
@@ -56,7 +59,7 @@ void inserviceTofinished(Orders*o);
 
 // Cancel transitions
 void pendingTOcancelled(Orders* o);                   
-void cookingTOcancelled(Orders* o, Chefs* chefToRelease); 
+void cookingTOcancelled(Orders* o); 
 
 
 
