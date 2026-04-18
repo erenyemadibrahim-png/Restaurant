@@ -60,6 +60,16 @@ public:
 
     bool getCanshare()const { return canShare; }
     int getSeats()const { return seats; }
+    Tables* getAssignedTable()const{return assignedTable;}
+    void setAssignedTable(Tables*t){assignedTable=t;}
+
+    bool getCanshare()const{return canShare;}
+
+    OrderType getType() const { return type; }
+
+
+    int getSeats()const{return seats;}
+
     // general print — for pending/ready lists (just ID is shown per spec)
     void printID(ostream& out) const {
     out << ID;

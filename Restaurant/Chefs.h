@@ -18,6 +18,7 @@ public:
     void print(ostream& out) const {
     out << ID;  // spec only shows IDs
 }
+    ChefType getType(){return type;}
 };
 
 inline ostream& operator<<(ostream& out, Chefs* c) {

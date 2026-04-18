@@ -5,6 +5,7 @@ class Tables
 {
     int ID, capacity, freeSeats;
     bool isSharable;
+
     public:
     
     Tables(int id, int cap)
@@ -25,6 +26,8 @@ class Tables
     int getID() const{return ID;}
     int getcapacity() const{return capacity;}
     void setfreeseats(int seat) { freeSeats = seat; }
+
+    void setfreeseats(int seat) {freeSeats=seat;}
 
 
 
