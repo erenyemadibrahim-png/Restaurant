@@ -78,9 +78,6 @@ void Restaurant::releaseTable(Orders*o){
     
 }
 
-
-
-
 void Restaurant::assigntable(Orders* o) 
 {
     Tables* t = nullptr;
@@ -210,9 +207,6 @@ void Restaurant::inserviceTofinished()
 }
 
 
-
-
-
 void Restaurant::pendingTOcancelled(int id)
 {
     Orders* o = nullptr;
@@ -244,9 +238,7 @@ void Restaurant::backTOfree(int timestep)
 {
     if(Back_Scooters.isEmpty()) return;
     Scooters* S; int readyT;
-    Back_Scooters.peek(S, readyT);
-    if(-readyT > timestep) return; // not back yet, wait
-    Back_Scooters.dequeue(S, readyT);
+    Back_Scooters.dequeue(S, readyT); // in Phase 1 just release, no time check needed
     if(S->Need_Maint())
         Maint_Scooters.enqueue(S);
     else
@@ -261,10 +253,6 @@ void Restaurant::maintTOfree()
     S->AfterMaint(); // reset maintenance counter
     Free_Scooters.enqueue(S, -S->Totaldistance()); // negative because priqueue is descending not ascending
 }
-
-
-
-
 
 
 void Restaurant::addPendingOrder(Orders* o)
@@ -300,33 +288,38 @@ void Restaurant::cancelOrderByID(int id)
 
 
 
+
+
+
+
+///////run random sim function
+
+
+
 void Restaurant::runRandomSim() {
     srand(time(0));
     int doneCount = 0;
-    int totalOrders = 600;
+    int totalOrders = 500;
 
     // ── 1. Generate 20 tables → Free_Tables ──
     for (int i = 1; i <= 20; i++) {
-        int cap = (rand() % 8) + 2; // capacity 2-9
+        int cap = (rand() % 8) + 2;
         Tables* t = new Tables(i, cap);
-        Free_Tables.enqueue(t, -t->getfreeseats()); // negative because priqueue is descending not ascending
+        Free_Tables.enqueue(t, -t->getfreeseats());
     }
 
     // ── 2. Generate chefs ──
-    for (int i = 1; i <= 5; i++)
+    for (int i = 1; i <= 2; i++)
         Free_CS.enqueue(new Chefs(i, CS, 2.0f));
-    for (int i = 6; i <= 10; i++)
+    for (int i = 3; i <= 5; i++)
         Free_CN.enqueue(new Chefs(i, CN, 3.0f));
 
-    // ── 3. Generate 10 scooters → Free_Scooters ──
-    for (int i = 1; i <= 10; i++) {
-        Scooters* s = new Scooters(i, 150.0f, 8, 3);
-        Free_Scooters.enqueue(s, -s->Totaldistance()); // negative because priqueue is descending not ascending
-    }
+    // ── 3. Generate 10 scooters ──
+    for (int i = 1; i <= 10; i++)
+        Free_Scooters.enqueue(new Scooters(i, 150.0f, 8, 3), i);
 
-    // ── 4. Generate 600 orders as Action objects → Actions_List ──
+    // ── 4. Generate 500 orders ──
     OrderType types[] = { ODG, ODN, OT, OVC, OVG, OVN };
-
     for (int i = 1; i <= totalOrders; i++) {
         OrderType typ = types[rand() % 6];
         int size     = rand() % 10 + 1;
@@ -336,16 +329,24 @@ void Restaurant::runRandomSim() {
         bool share   = rand() % 2;
         int distance = rand() % 500 + 100;
 
-        Action* a = new RequestAction(i, i, typ, size, price,
-                                      seats, duration, share, distance);
-        Actions_List.enqueue(a);
+        Orders* o = nullptr;
+        if (typ == ODG || typ == ODN)
+            o = new Orders(i, typ, size, price, 0, share, seats, duration);
+        else if (typ == OVC || typ == OVG || typ == OVN)
+            o = new Orders(i, typ, size, price, 0, (float)distance);
+        else
+            o = new Orders(i, typ, size, price, 0);
 
-        // randomly add cancel actions for some OVC orders
-        if (typ == OVC && rand() % 5 == 0) {
-            Action* cancel = new CancelAction(i + rand() % 20 + 1, i);
-            Actions_List.enqueue(cancel);
-        }
+        addPendingOrder(o);
     }
+
+    // ── 5. Populate Actions_List ──
+    for (int i = 1; i <= 20; i++) {
+        OrderType t = types[rand() % 6];
+        Actions_List.enqueue(new RequestAction(i, i, t, rand()%10+1, rand()%200+50));
+    }
+    for (int i = 1; i <= 5; i++)
+        Actions_List.enqueue(new CancelAction(i, rand()%500+1));
 
     int timestep = 0;
 
@@ -353,53 +354,63 @@ void Restaurant::runRandomSim() {
         timestep++;
         cout << "\nTimestep: " << timestep << endl;
 
-        // ── Execute all actions at this timestep ──
-        Action* a = nullptr;
-        while (!Actions_List.isEmpty()) {
-            Actions_List.peek(a);
-            if (a->getActionTime() != timestep) break; // remaining actions are for future timesteps
-            Actions_List.dequeue(a);
-            a->Act(this); // RequestAction → addPendingOrder, CancelAction → cancelOrderByID
-            delete a;
+        // ── 3.1: Randomly rotate pending lists → cooking (3 per step) ──
+        for (int i = 0; i < 3; i++) {
+            int r = rand() % 6;
+            Orders* o = nullptr;
+            int pri;
+
+            if      (r == 0 && !Pend_ODG.isEmpty()) Pend_ODG.dequeue(o);
+            else if (r == 1 && !Pend_ODN.isEmpty()) Pend_ODN.dequeue(o);
+            else if (r == 2 && !pend_OVC.isEmpty()) pend_OVC.dequeue(o);
+            else if (r == 3 && !Pend_OT.isEmpty())  Pend_OT.dequeue(o);
+            else if (r == 4 && !Pend_OVN.isEmpty()) Pend_OVN.dequeue(o);
+            else if (r == 5 && !Pend_OVG.isEmpty()) Pend_OVG.dequeue(o, pri);
+
+            if (!o) { pendingTOcooking(); continue; } // fallback to normal logic
+
+            assignchef(o);
+            if (!o->getAssignedChef()) { addPendingOrder(o); continue; }
+            cook_Ords.enqueue(o, 0);
         }
 
-        // ── Step 3.1: Pending → Cooking (30 times) ──
-        for (int i = 0; i < 30; i++)
-            pendingTOcooking();
+        // ── 3.2: Cooking → Ready (30% chance, only after timestep 3) ──
+        if (timestep > 3) {
+            for (int i = 0; i < 15; i++)
+                if (rand() % 100 < 30)
+                    cookingTOready();
+        }
 
-        // ── Step 3.2: Cooking → Ready (75% chance, 15 times) ──
-        for (int i = 0; i < 15; i++)
-            if (rand() % 100 < 75) cookingTOready();
-
-        // ── Step 3.3: Ready → In-Service (10 times) ──
+        // ── 3.3: Ready → In-Service (10 times) ──
         for (int i = 0; i < 10; i++)
             readyTOinservice();
 
-        // ── Step 3.4: Cancel from Pend_OVC ──
+        // ── 3.4: Cancel from Pend_OVC ──
         pendingTOcancelled(rand() % totalOrders + 1);
 
-        // ── Step 3.5: Cancel from RDY_OV ──
+        // ── 3.5: Cancel from RDY_OV ──
         readyTOcancelled(rand() % totalOrders + 1);
 
-        // ── Step 3.6: Cancel from cook_Ords ──
+        // ── 3.6: Cancel from Cook_Ords ──
         cookingTOcancelled(rand() % totalOrders + 1);
 
-        // ── Step 3.7: In-Service → Finished (25%) ──
-        if (rand() % 100 < 25)
-            inserviceTofinished();
+        // ── 3.7: In-Service → Finished (80% chance, 10 times) ──
+        for (int i = 0; i < 10; i++)
+            if (rand() % 100 < 80)
+                inserviceTofinished();
 
-        // ── Step 3.8: Back_Scooters → Free or Maintenance (50%) ──
+        // ── 3.8: Back → Free or Maintenance ──
         if (rand() % 2 == 0)
-            backTOfree(0); // Phase 2 will pass actual timestep
+            backTOfree(timestep);
 
-        // ── Step 3.9: Maintenance → Free (50%) ──
+        // ── 3.9: Maintenance → Free ──
         if (rand() % 2 == 0)
             maintTOfree();
 
-        // update doneCount
         doneCount = Finished_orders.getCount() + Cancelled_orders.getCount();
 
-                // ── Step 3.10: Print all lists ──
+        // ── 3.10: Print all lists ──
+        ui.printActions(Actions_List);
         ui.printPending(pend_OVC, Pend_OT, Pend_OVN, Pend_OVG, Pend_ODG, Pend_ODN);
         ui.printCookOrds(cook_Ords);
         ui.printReady(RDY_ov, RDY_OD, RDY_OT);
@@ -415,5 +426,5 @@ void Restaurant::runRandomSim() {
     }
 
     cout << "\nSimulation ended at timestep " << timestep << endl;
-    cout << "Total done: " << doneCount << endl;
+    cout << "Total done: " << doneCount << "/" << totalOrders << endl;
 }

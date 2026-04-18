@@ -28,7 +28,6 @@ bool RDY_OV::CancelOrder(int id, Orders*& found) {
 }
 
 void RDY_OV::Print() const {
-    cout << getCount() << " Ready OV: ";
     if (!frontPtr) { cout << "empty" << endl; return; }
     Node<Orders*>* curr = frontPtr;
     while (curr) {
@@ -36,7 +35,6 @@ void RDY_OV::Print() const {
         if (curr->getNext()) cout << ", ";
         curr = curr->getNext();
     }
-    cout << endl;
 }
 RDY_OV::RDY_OV(){}
 RDY_OV::~RDY_OV(){}

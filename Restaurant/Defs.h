@@ -9,13 +9,13 @@ enum OrderType {
     ODG, ODN, OT, OVC, OVN, OVG
 };
 
-inline string typetostring(OrderType t){
-    if(t==0) return "ODG";
-    else if(t==1) return "ODN";
-    else if(t==2) return "OT";
-    else if(t==3) return "OVC";
-    else if(t==4) return "OVN";
-    else return "OVG";
+inline string typetostring(OrderType t) {
+    if(t == ODG) return "ODG";
+    else if(t == ODN) return "ODN";
+    else if(t == OT)  return "OT";
+    else if(t == OVC) return "OVC";
+    else if(t == OVN) return "OVN";
+    else              return "OVG";
 }
 
 enum ChefType {

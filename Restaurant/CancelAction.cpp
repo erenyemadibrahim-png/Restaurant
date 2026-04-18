@@ -5,3 +5,7 @@
 void CancelAction::Act(Restaurant* pRest) {
     pRest->cancelOrderByID(OrderID);
 }
+
+void CancelAction::printAction() const {
+    cout << "(OVC, " << ActionTime << ", " << OrderID << ")";
+}

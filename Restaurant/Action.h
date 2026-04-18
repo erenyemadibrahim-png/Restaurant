@@ -12,6 +12,7 @@ protected:
 public:
     Action(int time, int id) : ActionTime(time), OrderID(id) {}
     virtual void Act(Restaurant* pRest) = 0;
+    virtual void printAction() const = 0;
     int getActionTime() const { return ActionTime; }
     int getOrderID() const { return OrderID; }
     virtual ~Action() {}
@@ -28,12 +29,13 @@ public:
                   int seats=0, int duration=0, bool canShare=false, int distance=0)
         : Action(time, id), type(type), size(size), price(price),
           seats(seats), duration(duration), canShare(canShare), distance(distance) {}
-
-    void Act(Restaurant* pRest) override;
+        void printAction() const override;
+        void Act(Restaurant* pRest) override;
 };
 
 class CancelAction : public Action {
 public:
     CancelAction(int time, int id) : Action(time, id) {}
     void Act(Restaurant* pRest) override;
+    void printAction() const override;
 };

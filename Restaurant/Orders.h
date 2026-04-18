@@ -17,7 +17,6 @@ class Orders
     Tables *assignedTable;
 
 public:
-    // Orders constructor
     Orders(int id, OrderType t, int sz, float pr ,int Q,bool CanS,int numberOfSeats,int dur)
     : ID(id), size(sz), seats(numberOfSeats), duration(dur),
       price(pr), distance(0.0f),
@@ -44,7 +43,7 @@ ID(id), size(sz), seats(0), duration(0),
 {}
 
 
-// setters to fill in type-specific fields after construction
+
     void setDineIn(int s, int dur, bool share) {
     seats = s;
     duration = dur;
@@ -62,6 +61,7 @@ ID(id), size(sz), seats(0), duration(0),
     {
       return distance;
     }
+    int getTQ() const { return TQ; }
 
     Chefs* getAssignedChef()const{return assignedChef;}
     void setAssignedChef(Chefs* c) { assignedChef = c; }
@@ -77,19 +77,19 @@ ID(id), size(sz), seats(0), duration(0),
     void setAssignedTable(Tables*t){assignedTable=t;}
 
 
-    // general print — for pending/ready lists (just ID is shown per spec)
+    // general print — for pending/ready 
     void printID(ostream& out) const {
     out << ID;
     }
 
-    // cooking format — [orderID, chefID]
+    // [orderID, chefID]
     void printCooking(ostream& out) const {
     out << "[" << ID << ", ";
     out << assignedChef->getID();
     out << "]";
 }
 
-// inservice format — [orderID, S/T + resourceID]
+// [orderID, S/T + resourceID]
 void printInService(ostream& out) const {
     out << "[" << ID << ", ";
     if (assignedScooter)
@@ -101,7 +101,7 @@ void printInService(ostream& out) const {
     out << "] ,";
 }
 
-// output FILE format — for finished orders
+// output FILE
 void printToFile(ostream& out) const {
     out << TF << " " << ID << " " << TQ << " "
         << TA << " " << TR << " " << TS << " "
