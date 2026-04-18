@@ -29,6 +29,7 @@ void Restaurant::runRandomSim() {
         Orders* ovc = new Orders(i, OVC, rand()%10+1, rand()%200+50);
         pend_OVC.enqueue(ovc);
 
+<<<<<<< Updated upstream
         Orders* ovg = new Orders(i + 500, OVG, rand()%10+1, rand()%200+50);
         Pend_OVG.enqueue(ovg, rand()%100);
     }
@@ -176,4 +177,48 @@ void Restaurant::runRandomSim() {
 
     cout << "\nSimulation ended at timestep " << timestep << endl;
     cout << "Done: " << doneCount << " orders finished or cancelled" << endl;
+=======
+void Restaurant::releaseTable(Orders*o){
+    Tables*t=o->getAssignedTable();     
+    o->setAssignedTable(nullptr);
+
+    int seats= o->getSeats();
+    if(o->getCanshare()){
+        if(t->getfreeseats()==0){  /////// if free seats is 0 this means table is full so we 
+            ////know that it is in busy no share, after freeing table we check if its empty it goes to free if not it goes to busy can share
+            Busy_NoShare.removeByID(t->getID());
+            t->setfreeseats(seats+t->getfreeseats());
+            if(t->getcapacity()==t->getfreeseats()){
+                Free_Tables.enqueue(t,-t->getfreeseats());  //negative beacause priqueue is descending not ascending
+                return;
+            }
+            else{
+                Busy_Sharable.enqueue(t,-t->getfreeseats());
+                return;
+            }
+        }
+        else{////if it still has seats left and its shareable it stays in busy shareble list
+            t->setfreeseats(seats+t->getfreeseats());
+            if(t->getcapacity()==t->getfreeseats()){
+                Free_Tables.enqueue(t,-t->getfreeseats());  //negative beacause priqueue is descending not ascending
+            }
+            return;
+        }
+    }
+    else{/////if order is not shareable it means its in the busy no share list so it must be removed and added to free 
+        t->setfreeseats(seats+t->getfreeseats());
+        Busy_NoShare.removeByID(t->getID());
+        Free_Tables.enqueue(t,-t->getfreeseats());  //negative beacause priqueue is descending not ascending
+                return;
+
+    }
+    
+}
+void Restaurant::pendingTOcooking(Orders* o){
+}
+void Restaurant::cookingTOready(Orders*o){
+}
+void Restaurant::readyTOinservice(Orders*o){
+
+>>>>>>> Stashed changes
 }

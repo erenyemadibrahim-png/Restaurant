@@ -33,6 +33,29 @@ public:
         }
         return nullptr;
     }
+
+
+    Tables* removeByID(int tableID) {
+    priNode<Tables*>* curr = head;
+    priNode<Tables*>* prev = nullptr;
+    int PRI;
+
+    while (curr) {
+        Tables* t = curr->getItem(PRI);
+        if (t->getID() == tableID) {
+            if (!prev)
+                head = curr->getNext();
+            else
+                prev->setNext(curr->getNext());
+            count--;
+            delete curr;
+            return t;
+        }
+        prev = curr;
+        curr = curr->getNext();
+    }
+    return nullptr; // not found
+}
     
     void Print() {
     int PRI;
