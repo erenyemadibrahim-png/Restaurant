@@ -3,7 +3,7 @@
 #include "Defs.h"
 #include "Orders.h"
 
-class Restaurant; // forward declare only, NO #include "Restaurant.h"
+class Restaurant; 
 
 class Action {
 protected:
