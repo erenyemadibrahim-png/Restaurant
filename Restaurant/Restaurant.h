@@ -58,8 +58,9 @@ void readyTOinservice();
 void inserviceTofinished();
 
 // Cancel transitions
-void pendingTOcancelled(Orders* o);                   
-void cookingTOcancelled(Orders* o); 
+void pendingTOcancelled(int id);                   
+void cookingTOcancelled(int id); 
+void readyTOcancelled(int id);
 
 
 

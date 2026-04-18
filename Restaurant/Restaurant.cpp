@@ -83,15 +83,26 @@ void Restaurant::releaseTable(Orders*o){
 
 void Restaurant::assigntable(Orders* o) 
 {
-    // try sharable tables first, then free tables
-    Tables* t = Busy_Sharable.getBestFit(o->getSeats());
-    if(!t) t = Free_Tables.getBestFit(o->getSeats());
-    if(!t) return; // no table available
+    Tables* t = nullptr;
+
+    if(o->getCanshare())
+    {
+        // order can share: try sharable tables first, then free tables
+        t = Busy_Sharable.getBestFit(o->getSeats());
+        if(!t) t = Free_Tables.getBestFit(o->getSeats());
+    }
+    else
+    {
+        // order cannot share: only free tables
+        t = Free_Tables.getBestFit(o->getSeats());
+    }
+
+    if(!t) return; // no table available, caller checks o->getAssignedTable() and waits
 
     o->setAssignedTable(t);
     t->setfreeseats(t->getfreeseats() - o->getSeats());
 
-    if (o->getCanshare() && t->getfreeseats() > 0) 
+    if(o->getCanshare() && t->getfreeseats() > 0)
     {
         Busy_Sharable.enqueue(t, -t->getfreeseats()); // negative because priqueue is descending not ascending
     }
@@ -173,29 +184,26 @@ void Restaurant::readyTOinservice()
         return;
     }
 
-    // OD assign table
+    // OD: assign table
     if(!RDY_OD.isEmpty()){
-        Orders* o; RDY_OD.peek(o); // peek first to check seats before dequeuing
-        Tables* t = Busy_Sharable.getBestFit(o->getSeats());
-        if(!t) t = Free_Tables.getBestFit(o->getSeats());
-        if(!t) return; // no table available, wait
-        RDY_OD.dequeue(o);
-        assigntable(o);
-        if(!o->getAssignedTable()){ RDY_OD.enqueue(o); return; } // no table, put back
-        InServ_Orders.enqueue(o, 0); // Phase 2 will use actual finish timestep
-        return;
-    }
+    Orders* o; RDY_OD.dequeue(o);
+    assigntable(o);
+    if(!o->getAssignedTable()){ RDY_OD.enqueue(o); return; } // no table, put back
+    InServ_Orders.enqueue(o, 0);
+    return;
+}
 }
 
 void Restaurant::inserviceTofinished()
 {
-    int pri;
+    if(InServ_Orders.isEmpty()) return;
+    Orders* o; int pri;
     InServ_Orders.dequeue(o, pri);
-    if (o->getType() == 3 || o->getType() == 4 || o->getType() == 5) {
+
+    if(o->getType() == OVC || o->getType() == OVG || o->getType() == OVN){
         releaseScooter(o);
     }
-    else if (o->getType() == 0 || o->getType() == 1) {
-
+    else if(o->getType() == ODG || o->getType() == ODN){
         releaseTable(o);
     }
     Finished_orders.enqueue(o);
@@ -205,20 +213,30 @@ void Restaurant::inserviceTofinished()
 
 
 
-void Restaurant::pendingTOcancelled(Orders* o)
+void Restaurant::pendingTOcancelled(int id)
 {
-    if (cook_Ords.CancelOrder(o->getID(), o))
+    Orders* o = nullptr;
+    if(pend_OVC.CancelOrder(id, o)) // cancellation only for OVC 
     {
-        if (o->getAssignedChef()) 
-        {
-            releaseChef(o);
-        }
         Cancelled_orders.enqueue(o);
     }
 }
 
-
-
-void Restaurant::cookingTOcancelled(Orders* o){
+void Restaurant::cookingTOcancelled(int id)
+{
+    Orders* o = nullptr;
+    if(cook_Ords.CancelOrder(id, o))
+    {
+        releaseChef(o); // release chef back to free list
+        Cancelled_orders.enqueue(o);
+    }
+}
+void Restaurant::readyTOcancelled(int id)
+{
+    Orders* o = nullptr;
+    if(RDY_ov.CancelOrder(id, o)) // cancellation only for OV ready 
+    {
+        Cancelled_orders.enqueue(o);
+    }
 }
 
