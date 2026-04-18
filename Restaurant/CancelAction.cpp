@@ -7,5 +7,5 @@ void CancelAction::Act(Restaurant* pRest) {
 }
 
 void CancelAction::printAction() const {
-    cout << "(OVC, " << ActionTime << ", " << OrderID << ")";
+    cout << "(X, " << ActionTime << ", " << OrderID << ")";
 }

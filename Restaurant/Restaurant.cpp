@@ -269,16 +269,16 @@ void Restaurant::addPendingOrder(Orders* o)
 
 void Restaurant::cancelOrderByID(int id)
 {
-    // per spec: cancellation only for OVC
     Orders* o = nullptr;
     if(pend_OVC.CancelOrder(id, o)){
-        pendingTOcancelled(id); return;
+        Cancelled_orders.enqueue(o); return; 
     }
     if(cook_Ords.CancelOrder(id, o)){
-        cookingTOcancelled(id); return;
+        releaseChef(o);
+        Cancelled_orders.enqueue(o); return;
     }
     if(RDY_ov.CancelOrder(id, o)){
-        readyTOcancelled(id); return;
+        Cancelled_orders.enqueue(o); return;
     }
 }
 
@@ -316,9 +316,9 @@ void Restaurant::runRandomSim() {
 
     // ── 3. Generate 10 scooters ──
     for (int i = 1; i <= 10; i++)
-        Free_Scooters.enqueue(new Scooters(i, 150.0f, 8, 3), i);
+        Free_Scooters.enqueue(new Scooters(i, 150.0f, 8, 3), -i);
 
-    // ── 4. Generate 500 orders ──
+    // ── 4. Generate 500 orders directly into pending lists ──
     OrderType types[] = { ODG, ODN, OT, OVC, OVG, OVN };
     for (int i = 1; i <= totalOrders; i++) {
         OrderType typ = types[rand() % 6];
@@ -340,12 +340,13 @@ void Restaurant::runRandomSim() {
         addPendingOrder(o);
     }
 
-    // ── 5. Populate Actions_List ──
-    for (int i = 1; i <= 20; i++) {
+    // ── 5. Populate Actions_List with dummy actions for display only ──
+    for (int i = 1; i <= 7; i++) {
         OrderType t = types[rand() % 6];
-        Actions_List.enqueue(new RequestAction(i, i, t, rand()%10+1, rand()%200+50));
+        Actions_List.enqueue(new RequestAction(i, i, t,
+                             rand()%10+1, rand()%200+50));
     }
-    for (int i = 1; i <= 5; i++)
+    for (int i = 1; i <= 3; i++)
         Actions_List.enqueue(new CancelAction(i, rand()%500+1));
 
     int timestep = 0;
@@ -354,62 +355,42 @@ void Restaurant::runRandomSim() {
         timestep++;
         cout << "\nTimestep: " << timestep << endl;
 
-        // ── 3.1: Randomly rotate pending lists → cooking (3 per step) ──
-        for (int i = 0; i < 3; i++) {
-            int r = rand() % 6;
-            Orders* o = nullptr;
-            int pri;
+        // ── Step 3.1: Pending → Cooking (30 times) ──
+        for (int i = 0; i < 30; i++)
+            pendingTOcooking();
 
-            if      (r == 0 && !Pend_ODG.isEmpty()) Pend_ODG.dequeue(o);
-            else if (r == 1 && !Pend_ODN.isEmpty()) Pend_ODN.dequeue(o);
-            else if (r == 2 && !pend_OVC.isEmpty()) pend_OVC.dequeue(o);
-            else if (r == 3 && !Pend_OT.isEmpty())  Pend_OT.dequeue(o);
-            else if (r == 4 && !Pend_OVN.isEmpty()) Pend_OVN.dequeue(o);
-            else if (r == 5 && !Pend_OVG.isEmpty()) Pend_OVG.dequeue(o, pri);
+        // ── Step 3.2: Cooking → Ready (75% chance, 15 times) ──
+        for (int i = 0; i < 15; i++)
+            if (rand() % 100 < 75) cookingTOready();
 
-            if (!o) { pendingTOcooking(); continue; } // fallback to normal logic
-
-            assignchef(o);
-            if (!o->getAssignedChef()) { addPendingOrder(o); continue; }
-            cook_Ords.enqueue(o, 0);
-        }
-
-        // ── 3.2: Cooking → Ready (30% chance, only after timestep 3) ──
-        if (timestep > 3) {
-            for (int i = 0; i < 15; i++)
-                if (rand() % 100 < 30)
-                    cookingTOready();
-        }
-
-        // ── 3.3: Ready → In-Service (10 times) ──
+        // ── Step 3.3: Ready → In-Service (10 times) ──
         for (int i = 0; i < 10; i++)
             readyTOinservice();
 
-        // ── 3.4: Cancel from Pend_OVC ──
+        // ── Step 3.4: Cancel random ID from Pend_OVC ──
         pendingTOcancelled(rand() % totalOrders + 1);
 
-        // ── 3.5: Cancel from RDY_OV ──
+        // ── Step 3.5: Cancel random ID from RDY_OV ──
         readyTOcancelled(rand() % totalOrders + 1);
 
-        // ── 3.6: Cancel from Cook_Ords ──
+        // ── Step 3.6: Cancel random ID from cook_Ords ──
         cookingTOcancelled(rand() % totalOrders + 1);
 
-        // ── 3.7: In-Service → Finished (80% chance, 10 times) ──
-        for (int i = 0; i < 10; i++)
-            if (rand() % 100 < 80)
-                inserviceTofinished();
+        // ── Step 3.7: In-Service → Finished (25%) ──
+        if (rand() % 100 < 25)
+            inserviceTofinished();
 
-        // ── 3.8: Back → Free or Maintenance ──
+        // ── Step 3.8: Back_Scooters → Free or Maintenance (50%) ──
         if (rand() % 2 == 0)
             backTOfree(timestep);
 
-        // ── 3.9: Maintenance → Free ──
+        // ── Step 3.9: Maintenance → Free (50%) ──
         if (rand() % 2 == 0)
             maintTOfree();
 
         doneCount = Finished_orders.getCount() + Cancelled_orders.getCount();
 
-        // ── 3.10: Print all lists ──
+        // ── Step 3.10: Print all lists (except actions per spec) ──
         ui.printActions(Actions_List);
         ui.printPending(pend_OVC, Pend_OT, Pend_OVN, Pend_OVG, Pend_ODG, Pend_ODN);
         ui.printAvalibale_ChefsID(Free_CS, Free_CN);
