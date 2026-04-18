@@ -12,7 +12,7 @@ public:
         : ID(id), type(t), speed(s) {}
 
     int getID()const{return ID;}
-    
+    ChefType getType(){return type;}
     void print(ostream& out) const {
     out << ID;  // spec only shows IDs
 }

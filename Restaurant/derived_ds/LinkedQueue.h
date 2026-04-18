@@ -58,6 +58,7 @@ public :
 	bool dequeue(T& frntEntry);  
 	bool peek(T& frntEntry)  const;	
 	void Print() const;
+	void PrintActions(int max=10) const;
 	int getCount() const;
 	~LinkedQueue();
 };
@@ -170,31 +171,40 @@ bool LinkedQueue<T>:: peek(T& frntEntry) const
 }
 ///////////////////////////////////////////////////////////////////////////////////
 
+// LinkedQueue destructor — remove the cout statements
 template <typename T>
 LinkedQueue<T>::~LinkedQueue()
 {
-	//Note that the cout statements here is just for learning purpose
-	//They should be normally removed from the destructor
-	cout<<"\nStarting LinkedQueue destructor...";
-	cout<<"\nFreeing all nodes in the queue...";
-
-	//Free all nodes in the queue
-	T temp;
-	while(dequeue(temp));
-	
-	cout<<"\n Is LinkedQueue Empty now?? ==> "<<boolalpha<<isEmpty();
-	cout<<"\nEnding LinkedQueue destructor..."<<endl;
+    T temp;
+    while(dequeue(temp));
 }
+
+// LinkedQueue Print
 template <typename T>
 void LinkedQueue<T>::Print() const {
-	Node<T>* curr = frontPtr;
-	while (curr){
-		cout<<curr->getItem()<<",";
-		curr=curr->getNext();
-	}
+    if(!frontPtr) { cout << "empty"; return; }
+    Node<T>* curr = frontPtr;
+    while (curr) {
+        cout << curr->getItem();
+        if(curr->getNext()) cout << ", ";
+        curr = curr->getNext();
+    }
 }
 template <typename T>
 int LinkedQueue<T>::getCount() const {
 	return count;
+}
+template<typename T>
+void LinkedQueue<T>::PrintActions(int max) const {
+    cout << count << " actions remaining: ";
+    Node<T>* curr = frontPtr;
+    int i = 0;
+    while (curr && i < max) {
+        curr->getItem()->printAction();
+        if (curr->getNext() && i < max-1) cout << ", ";
+        curr = curr->getNext();
+        i++;
+    }
+    cout << endl;
 }
 #endif

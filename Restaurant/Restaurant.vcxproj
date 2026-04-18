@@ -29,6 +29,7 @@
     <ClCompile Include="UI.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Action.h" />
     <ClInclude Include="Chefs.h" />
     <ClInclude Include="Orders.h" />
     <ClInclude Include="Scooters.h" />

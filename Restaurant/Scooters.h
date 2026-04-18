@@ -12,7 +12,7 @@ private:
 	int distanceCut;
 public:
 	
-	Scooters(int id, float speed, int mainOrd, float mainDur)
+	Scooters(int id, int speed, int mainOrd, int mainDur)
     : ID(id), Speed(speed), Main_Ord(mainOrd), Main_Dur(mainDur),
       count(0), distanceCut(0)
 {}
@@ -32,6 +32,7 @@ public:
 	void AfterMaint()
 	{
 		count = 0;
+		distanceCut = 0;
 	}
 	void Return( int distance)
 	{

@@ -14,6 +14,6 @@ public:
     bool CancelOrder(int id, Orders*& found);
     Pend_OVC();
     ~Pend_OVC();
-    void Print() const;
+    void Print_OVC() const;
     int getCount() const;
 };

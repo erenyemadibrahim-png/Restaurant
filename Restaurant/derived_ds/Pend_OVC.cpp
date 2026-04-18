@@ -36,8 +36,7 @@ Pend_OVC::~Pend_OVC()
 {
 }
 
-void Pend_OVC::Print() const {
-    cout << getCount() << " OVC: ";
+void Pend_OVC::Print_OVC() const {
     if (!frontPtr) { cout << "empty" << endl; return; }
     Node<Orders*>* curr = frontPtr;
     while (curr) {
@@ -45,7 +44,6 @@ void Pend_OVC::Print() const {
         if (curr->getNext()) cout << ", ";
         curr = curr->getNext();
     }
-    cout << endl;
 }
 
 int Pend_OVC::getCount() const{

@@ -69,9 +69,10 @@ public:
     return count;
     }
     void Print() {
-       Node<T>* curr = frontPtr;
+       priNode<T>* curr = head;
+       int PRI;
 	while (curr){
-		cout<<curr->getItem()<<",";
+		cout<<curr->getItem(PRI)<<",";
 		curr=curr->getNext();
 	}
     }

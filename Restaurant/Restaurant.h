@@ -33,39 +33,44 @@ class Restaurant{
     LinkedQueue<Orders*>Pend_ODN;
     LinkedQueue<Chefs*>Free_CS;
     LinkedQueue<Chefs*>Free_CN;
-    LinkedQueue<Orders*>RDY_OD;
-    LinkedQueue<Orders*>RDY_OT;
-    RDY_OV RDY_OV;
-
+    LinkedQueue<Action*> Actions_List;
+    LinkedQueue<Orders*> RDY_OD;
+    LinkedQueue<Orders*> RDY_OT;
+    RDY_OV RDY_ov;
 
     UI ui; 
 public:
 
 //chef management
-void releaseChef(Chefs* chef);
+void releaseChef(Orders* chef);
 void assignchef(Orders*o);
 //scooter management
-void releaseScooter(Scooters* s);
+void releaseScooter(Orders* s);
 void assignscooter(Orders*o);
 //table management
-void releaseTable(Tables*t);
+void releaseTable(Orders*t);
 void assigntable(Orders*o);
 
 
 //order transitions
-void pendingTOcooking(Orders* o, Chefs*c);
-void cookingTOready(Orders*o);
-void readyTOinservice(Orders*o, Scooters*s);
-void readyTOinservice(Orders*o, Tables*t);   //overloaded
-void inserviceTofinished(Orders*o);
+void pendingTOcooking();
+void cookingTOready();
+void readyTOinservice();
+void inserviceTofinished();
 
 // Cancel transitions
-void pendingTOcancelled(Orders* o);                   
-void cookingTOcancelled(Orders* o, Chefs* chefToRelease); 
+void pendingTOcancelled(int id);                   
+void cookingTOcancelled(int id); 
+void readyTOcancelled(int id);
+
+//scooters transitions
+void backTOfree(int timestep);
+void maintTOfree();
 
 
-
-
+//order add and request
+void addPendingOrder(Orders* o);
+void cancelOrderByID(int id);
 
 void runRandomSim();
 };
