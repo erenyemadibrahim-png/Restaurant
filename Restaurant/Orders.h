@@ -76,12 +76,6 @@ ID(id), size(sz), seats(0), duration(0),
     Tables* getAssignedTable()const{return assignedTable;}
     void setAssignedTable(Tables*t){assignedTable=t;}
 
-    bool getCanshare()const{return canShare;}
-
-    OrderType getType() const { return type; }
-
-
-    int getSeats()const{return seats;}
 
     // general print — for pending/ready lists (just ID is shown per spec)
     void printID(ostream& out) const {

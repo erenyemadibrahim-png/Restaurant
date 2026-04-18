@@ -32,6 +32,7 @@ public:
 	void AfterMaint()
 	{
 		count = 0;
+		distanceCut = 0;
 	}
 	void Return( int distance)
 	{

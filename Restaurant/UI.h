@@ -18,7 +18,7 @@ int mode;
 public:
     int getMode();
     void waitForKey();
-    void printPending(Pend_OVC& p, LinkedQueue<Orders*>& p_OT,Pend_OVC p_OVC, LinkedQueue<Orders*>& p_OVN , priQueue<Orders*> P_OVG,LinkedQueue<Orders*>P_ODG,LinkedQueue<Orders*>P_ODN);
+    void printPending(Pend_OVC& p, LinkedQueue<Orders*>& p_OT, LinkedQueue<Orders*>& p_OVN , priQueue<Orders*> P_OVG,LinkedQueue<Orders*>P_ODG,LinkedQueue<Orders*>P_ODN);
     void printCookOrds(Cook_Ords& c);
     void printReady(RDY_OV &R_OV ,LinkedQueue<Orders*>&R_OD ,LinkedQueue<Orders*>&R_OT);
     void printFree_Scooters(priQueue<Scooters*>& F);

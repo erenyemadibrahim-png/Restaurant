@@ -14,13 +14,12 @@ void UI::waitForKey() {
     cin.get();
 }
 
-void UI::printPending(Pend_OVC& p, LinkedQueue<Orders*>& p_OT,Pend_OVC p_OVC, LinkedQueue<Orders*>& p_OVN , priQueue<Orders*> P_OVG,LinkedQueue<Orders*>P_ODG,LinkedQueue<Orders*>P_ODN) {
+void UI::printPending(Pend_OVC& p, LinkedQueue<Orders*>& p_OT,LinkedQueue<Orders*>& p_OVN , priQueue<Orders*> P_OVG,LinkedQueue<Orders*>P_ODG,LinkedQueue<Orders*>P_ODN) {
     cout << "------------- Pending Orders IDs ---------------------" << endl;
     p.Print();
     cout << p_OT.getCount()<<"pending OT: [";
     p_OT.Print();
     cout<<"]"<<endl;
-    p_OVC.Print();
     cout << p_OVN.getCount()<<"pending OVN: [";
     p_OVN.Print();
     cout<<"]"<<endl;
