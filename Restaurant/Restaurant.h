@@ -8,6 +8,7 @@
 #include "derived_ds/Cook_Ords.h"
 #include "derived_ds/Pend_OVC.h"
 #include "derived_ds/Fit_Tables.h"
+#include "derived_ds/RDY_OV.h"
 #include "UI.h"
 #include "Action.h"
 #include <iostream>
@@ -32,6 +33,10 @@ class Restaurant{
     LinkedQueue<Orders*>Pend_ODN;
     LinkedQueue<Chefs*>Free_CS;
     LinkedQueue<Chefs*>Free_CN;
+    LinkedQueue<Orders*>RDY_OD;
+    LinkedQueue<Orders*>RDY_OT;
+    RDY_OV RDY_OV;
+
 
     UI ui; 
 public:

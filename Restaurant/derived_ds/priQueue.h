@@ -68,17 +68,12 @@ public:
     int getCount() const {
     return count;
     }
-    void PrintScooter() {
-        int PRI;
-        cout << getCount() << " Scooters: ";
-        priNode<T>* curr = head; // Declare curr here
-        if (!curr) { cout << "empty" << endl; return; }
-        while (curr) {
-            cout << curr->getItem(PRI);  // calls operator<< → [T7, 8, 3]
-            if (curr->getNext()) cout << ", ";
-            curr = curr->getNext();
-        }
-        cout << endl;
+    void Print() {
+       Node<T>* curr = frontPtr;
+	while (curr){
+		cout<<curr->getItem()<<",";
+		curr=curr->getNext();
+	}
     }
 
 };

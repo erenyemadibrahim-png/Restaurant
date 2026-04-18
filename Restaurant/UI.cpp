@@ -14,78 +14,103 @@ void UI::waitForKey() {
     cin.get();
 }
 
-void UI::printPending(Pend_OVC& p, LinkedQueue<Orders*>& p_OT, LinkedQueue<Orders*>& p_OVN) {
+void UI::printPending(Pend_OVC& p, LinkedQueue<Orders*>& p_OT,Pend_OVC p_OVC, LinkedQueue<Orders*>& p_OVN , priQueue<Orders*> P_OVG,LinkedQueue<Orders*>P_ODG,LinkedQueue<Orders*>P_ODN) {
     cout << "------------- Pending Orders IDs ---------------------" << endl;
     p.Print();
-    p_OT.PrintPend_OT();
-    p_OVN.PrintPend_OVN();
+    cout << p_OT.getCount()<<"pending OT: [";
+    p_OT.Print();
+    cout<<"]"<<endl;
+    p_OVC.Print();
+    cout << p_OVN.getCount()<<"pending OVN: [";
+    p_OVN.Print();
+    cout<<"]"<<endl;
+    cout << P_OVG.getCount()<<"pending OVG: [";
+    P_OVG.Print();
+    cout<<"]"<<endl;
+    cout << P_ODG.getCount()<<"pending OVG: [";
+    P_ODG.Print();
+    cout<<"]"<<endl;
+    cout << P_ODN.getCount()<<"pending OVG: [";
+    P_ODN.Print();
+    cout<<"]"<<endl;
+    
 }
 
 void UI::printCookOrds(Cook_Ords& c) {
     cout << "------------- Cooking orders [Orders ID, chef ID] ---------------------" << endl;
     c.Print();
+    cout<<endl;
+}
+
+void UI::printReady(RDY_OV &R_OV, LinkedQueue<Orders *> &R_OD, LinkedQueue<Orders *> &R_OT)
+{
+    R_OV.Print();
+    cout<<R_OD.getCount()<<"Ready OD:";
+    R_OD.Print();
+    cout<<endl<<R_OT.getCount()<<"Ready OD:";
+    R_OT.Print();
+    cout<<endl;
+
 }
 
 void UI::printFreeTables(Fit_Tables& t) {
     cout << "------------- Available tables [ID, capacity, free seats] ----------------------" << endl;
     t.Print();
+    cout<<endl;
 }
 
-void UI::printBusySharable(Fit_Tables& t) {
-    cout << "------------- Busy Sharable tables [ID, capacity, free seats] ----------------------" << endl;
-    t.Print();
+void UI::printInserviseOrds(priQueue<Orders *> &InServ_Ords)
+{
+    cout<<"—------------- In-Service orders [order ID, scooter/Table ID] --—---------------------"<<endl;
+    cout<<InServ_Ords.getCount()<<"Orders: ";
+    InServ_Ords.Print();
+    cout<<endl;
 }
 
-void UI::printBusyNoShare(Fit_Tables& t) {
-    cout << "------------- Busy No-Share tables [ID, capacity, free seats] ----------------------" << endl;
-    t.Print();
-}
 
 void UI::printFree_Scooters(priQueue<Scooters*>&F) {
     cout << "-------------Available scooters IDs----------------------" << endl;
-    F.PrintScooter();
+    cout<<F.getCount()<<"Scooters:";
+    F.Print();
+    cout<<endl;
 }
 
 void UI::printMaint_Scooters(LinkedQueue<Scooters*>& M) {
     cout << "-------------In-maintainance scooters IDs----------------------" << endl;
+    cout<<M.getCount()<<"Scooters:";
     M.Print();
+    cout<<endl;
 }
 
 void UI::printBack_Scooters(priQueue<Scooters*>& B) {
     cout << "-------------Scooters Back to Restaurant IDs----------------------" << endl;
-    B.PrintScooter();
+    cout<<B.getCount()<<"Scooters:";
+    B.Print();
+    cout<<endl;
 }
 
 void UI::printCancelled_orders(LinkedQueue<Orders*>& CO) {
     cout << "------------ Cancelled Orders IDs ----------------------" << endl;
-    CO.PrintCancelled();
+    cout<<CO.getCount()<<"Orders:";
+    CO.Print();
+    cout<<endl;
 }
 
 void UI::printFinished_orders(LinkedQueue<Orders*>& FO) {
    cout << "------------- Finished orders IDs----------------------------" << endl;
-    FO.PrintFinished();
+   cout<<FO.getCount()<<"Orders:";
+   FO.Print();
+   cout<<endl;
 }
 
 void UI::printAvalibale_ChefsID(LinkedQueue<Chefs *> &CS, LinkedQueue<Chefs *> &CN)
 {
  cout << "------------- Available chefs IDs----------------------------" << endl;
- cout << CS.getCount()<<"CS: ";
- LinkedQueue<Chefs *> tempCSlist;
- while (! CS.isEmpty()){
-    Chefs *tempCS;
-     CS.dequeue(tempCS);
-     cout<<tempCS->getID()<<" , ";
-     tempCSlist.enqueue(tempCS);
- }
- CS=tempCSlist;
- cout << endl<<CN.getCount()<<"CN: ";
- LinkedQueue<Chefs *> tempCNlist;
- while (! CN.isEmpty()){
-    Chefs *tempCN;
-     CN.dequeue(tempCN);
-     cout<<tempCN->getID()<<" , ";
-     tempCNlist.enqueue(tempCN);
- }
- CN=tempCNlist;
+ cout << CS.getCount()<<"CS: [";
+ CS.Print();
+ cout<<"]"<<endl;
+ cout << CN.getCount()<<"CN: [";
+ CN.Print();
+ cout<<"]"<<endl;
 
 }

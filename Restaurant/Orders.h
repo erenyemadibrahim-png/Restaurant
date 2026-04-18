@@ -18,14 +18,31 @@ class Orders
 
 public:
     // Orders constructor
-    Orders(int id, OrderType t, int sz, float pr)
-    : ID(id), size(sz), seats(0), duration(0),
+    Orders(int id, OrderType t, int sz, float pr ,int Q,bool CanS,int numberOfSeats,int dur)
+    : ID(id), size(sz), seats(numberOfSeats), duration(dur),
       price(pr), distance(0.0f),
-      TQ(0), TA(0), TR(0), TS(0), TF(0),
+      TQ(Q), TA(0), TR(0), TS(0), TF(0),
+      type(t),
+      canShare(CanS),
+      assignedChef(nullptr), assignedScooter(nullptr), assignedTable(nullptr)
+{}
+  Orders(int id, OrderType t, int sz, float pr ,int Q, float Dis):
+ID(id), size(sz), seats(0), duration(0),
+      price(pr), distance(Dis),
+      TQ(Q), TA(0), TR(0), TS(0), TF(0),
       type(t),
       canShare(false),
       assignedChef(nullptr), assignedScooter(nullptr), assignedTable(nullptr)
 {}
+Orders(int id, OrderType t, int sz, float pr ,int Q):
+ID(id), size(sz), seats(0), duration(0),
+      price(pr), distance(0),
+      TQ(Q), TA(0), TR(0), TS(0), TF(0),
+      type(t),
+      canShare(false),
+      assignedChef(nullptr), assignedScooter(nullptr), assignedTable(nullptr)
+{}
+
 
 // setters to fill in type-specific fields after construction
     void setDineIn(int s, int dur, bool share) {
@@ -63,10 +80,7 @@ public:
     // cooking format — [orderID, chefID]
     void printCooking(ostream& out) const {
     out << "[" << ID << ", ";
-    if (assignedChef)
-        out << assignedChef->getID();
-    else
-        out << "?";
+    out << assignedChef->getID();
     out << "]";
 }
 
@@ -79,7 +93,7 @@ void printInService(ostream& out) const {
         out << "T" << assignedTable->getID();
     else
         out << "?";
-    out << "]";
+    out << "] ,";
 }
 
 // output FILE format — for finished orders

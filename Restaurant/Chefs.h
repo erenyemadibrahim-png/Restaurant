@@ -12,9 +12,7 @@ public:
         : ID(id), type(t), speed(s) {}
 
     int getID()const{return ID;}
-    void printID(ostream& out) const {
-    out << ID;
-}
+    
     void print(ostream& out) const {
     out << ID;  // spec only shows IDs
 }
