@@ -41,8 +41,8 @@ public:
 void releaseChef(Chefs* chef);
 void assignchef(Orders*o);
 //scooter management
-void releaseScooter(Scooters* s);
-void assignscooter(Orders*o);
+void releaseScooter(Orders* o);
+void assignscooter(Orders* o);
 //table management
 void releaseTable(Tables*t);
 void assigntable(Orders*o);
@@ -51,8 +51,7 @@ void assigntable(Orders*o);
 //order transitions
 void pendingTOcooking(Orders* o, Chefs*c);
 void cookingTOready(Orders*o);
-void readyTOinservice(Orders*o, Scooters*s);
-void readyTOinservice(Orders*o, Tables*t);   //overloaded
+void readyTOinservice(Orders*o);
 void inserviceTofinished(Orders*o);
 
 // Cancel transitions
