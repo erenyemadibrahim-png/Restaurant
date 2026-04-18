@@ -4,74 +4,7 @@
 #include <ctime>
 using namespace std;
 
-void Restaurant::releaseScooter(Orders* o)
-{
-    Scooters* S = o->getAssignedScooter();
-    S->Return(o->getdistance());
-    if (S->Need_Maint())
-    {
-        Maint_Scooters.enqueue(S);
-    }
-<<<<<<< HEAD
 
-    // ── 2. generate 10 chefs ──
-    // store in temp arrays so simulator can use them
-    Chefs* csChefs[5];
-    Chefs* cnChefs[5];
-    for (int i = 0; i < 5; i++)
-        csChefs[i] = new Chefs(i + 1, CS, 3.0f);
-    for (int i = 0; i < 5; i++)
-        cnChefs[i] = new Chefs(i + 6, CN, 2.0f);
-
-    // ── 3. generate 500 OVC orders → pend_OVC ──
-    //       generate 500 OVG orders → Pend_OVG
-    for (int i = 1; i <= 500; i++) {
-        Orders* ovc = new Orders(i, OVC, rand()%10+1, rand()%200+50);
-        pend_OVC.enqueue(ovc);
-
-<<<<<<< Updated upstream
-        Orders* ovg = new Orders(i + 500, OVG, rand()%10+1, rand()%200+50);
-        Pend_OVG.enqueue(ovg, rand()%100);
-=======
-    else
-    {
-        Back_Scooters.enqueue(S,-S->Totaldistance());
->>>>>>> f720c1dcfb6f3803cfb4bba5d61e938d562c9e04
-    }
-    o->setAssignedScooter(NULL);
-}
-void Restaurant::assignscooter(Orders* o)
-{
-    Scooters *S= o->getAssignedScooter();
-    int pri;
-    if (!Free_Scooters.isEmpty())
-    {
-        Free_Scooters.dequeue(S,pri);
-        o->setAssignedScooter(S);
-    }
-}
-
-void Restaurant::assigntable(Orders* o) 
-{
-    if (!Free_Tables.isEmpty()) {
-        Tables* t = Free_Tables.getBestFit(o->getSeats());
-        o->setAssignedTable(t);
-        t->setfreeseats(t->getcapacity() - o->getSeats());
-
-        if (o->getCanshare() && t->getfreeseats() > 0) 
-        {
-            Busy_Sharable.enqueue(t, -(t->getfreeseats()));
-        }
-        else
-        {
-            Busy_NoShare.enqueue(t, 0);
-        }
-    }
-<<<<<<< HEAD
-
-    cout << "\nSimulation ended at timestep " << timestep << endl;
-    cout << "Done: " << doneCount << " orders finished or cancelled" << endl;
-=======
 void Restaurant::releaseTable(Orders*o){
     Tables*t=o->getAssignedTable();     
     o->setAssignedTable(nullptr);
@@ -114,6 +47,7 @@ void Restaurant::cookingTOready(Orders*o){
 }
 void Restaurant::readyTOinservice(Orders*o){
 
+<<<<<<< Updated upstream
 >>>>>>> Stashed changes
 =======
 }
@@ -195,3 +129,6 @@ void Restaurant::assigntable(Orders* o)
         }
     }
 }
+=======
+}
+>>>>>>> Stashed changes
