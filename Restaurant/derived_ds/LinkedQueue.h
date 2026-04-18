@@ -57,11 +57,8 @@ public :
 	bool enqueue(const T& newEntry);
 	bool dequeue(T& frntEntry);  
 	bool peek(T& frntEntry)  const;	
-
 	void Print() const;
 	int getCount() const;
-
-
 	~LinkedQueue();
 };
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -191,16 +188,11 @@ LinkedQueue<T>::~LinkedQueue()
 template <typename T>
 void LinkedQueue<T>::Print() const {
 	Node<T>* curr = frontPtr;
-	cout << getCount() << " Scooters: ";
-	if (!curr) { cout << "empty" << endl; return; }
-	while (curr) {
-		cout << curr->getItem();
-		if (curr->getNext()) cout << ", ";
-		curr = curr->getNext();
+	while (curr){
+		cout<<curr->getItem()<<",";
+		curr=curr->getNext();
 	}
-	cout << endl;
 }
-
 template <typename T>
 int LinkedQueue<T>::getCount() const {
 	return count;

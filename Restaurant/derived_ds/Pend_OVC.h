@@ -12,7 +12,8 @@ class Pend_OVC : public LinkedQueue<Orders*> {
 public:
     // searches by order ID, removes it, returns the pointer
     bool CancelOrder(int id, Orders*& found);
-    
+    Pend_OVC();
+    ~Pend_OVC();
     void Print() const;
     int getCount() const;
 };

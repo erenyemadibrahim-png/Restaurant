@@ -28,6 +28,14 @@ bool Pend_OVC::CancelOrder(int id, Orders*& found) {
     return false;  // not found
 }
 
+Pend_OVC::Pend_OVC()
+{
+}
+
+Pend_OVC::~Pend_OVC()
+{
+}
+
 void Pend_OVC::Print() const {
     cout << getCount() << " OVC: ";
     if (!frontPtr) { cout << "empty" << endl; return; }

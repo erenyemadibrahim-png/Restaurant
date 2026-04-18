@@ -27,7 +27,6 @@ class Tables
     int getcapacity() const{return capacity;}
     void setfreeseats(int seat) { freeSeats = seat; }
 
-    void setfreeseats(int seat) {freeSeats=seat;}
 
 
 
