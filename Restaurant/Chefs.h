@@ -12,13 +12,10 @@ public:
         : ID(id), type(t), speed(s) {}
 
     int getID()const{return ID;}
-    void printID(ostream& out) const {
-    out << ID;
-}
+    ChefType getType(){return type;}
     void print(ostream& out) const {
     out << ID;  // spec only shows IDs
 }
-    ChefType getType(){return type;}
 };
 
 inline ostream& operator<<(ostream& out, Chefs* c) {
