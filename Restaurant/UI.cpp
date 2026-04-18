@@ -56,7 +56,7 @@ void UI::printFreeTables(Fit_Tables& t) {
 
 void UI::printInserviseOrds(priQueue<Orders *> &InServ_Ords)
 {
-    cout<<"—------------- In-Service orders [order ID, scooter/Table ID] --—---------------------"<<endl;
+    cout<<"----------In-Service orders [order ID, scooter/Table ID]---------------"<<endl;
     cout<<InServ_Ords.getCount()<<" Orders: ";
     InServ_Ords.Print();
     cout<<endl;
