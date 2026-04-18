@@ -412,14 +412,14 @@ void Restaurant::runRandomSim() {
         // ── 3.10: Print all lists ──
         ui.printActions(Actions_List);
         ui.printPending(pend_OVC, Pend_OT, Pend_OVN, Pend_OVG, Pend_ODG, Pend_ODN);
+        ui.printAvalibale_ChefsID(Free_CS, Free_CN);
         ui.printCookOrds(cook_Ords);
         ui.printReady(RDY_ov, RDY_OD, RDY_OT);
-        ui.printFreeTables(Free_Tables);
         ui.printFree_Scooters(Free_Scooters);
-        ui.printBack_Scooters(Back_Scooters);
-        ui.printMaint_Scooters(Maint_Scooters);
+        ui.printFreeTables(Free_Tables);
         ui.printInserviseOrds(InServ_Orders);
-        ui.printAvalibale_ChefsID(Free_CS, Free_CN);
+        ui.printMaint_Scooters(Maint_Scooters);
+        ui.printBack_Scooters(Back_Scooters);
         ui.printCancelled_orders(Cancelled_orders);
         ui.printFinished_orders(Finished_orders);
         ui.waitForKey();

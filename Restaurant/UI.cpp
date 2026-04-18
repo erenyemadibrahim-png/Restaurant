@@ -42,6 +42,7 @@ void UI::printCookOrds(Cook_Ords& c) {
 
 void UI::printReady(RDY_OV &R_OV, LinkedQueue<Orders *> &R_OD, LinkedQueue<Orders *> &R_OT)
 {
+    cout << "------------- Ready Orders IDs ---------------------" << endl;
     cout << R_OV.getCount() << " Ready OV: "; R_OV.Print(); cout << endl;
     cout << R_OD.getCount() << " Ready OD: "; R_OD.Print(); cout << endl;
     cout << R_OT.getCount() << " Ready OT: "; R_OT.Print(); cout << endl; // ← was "Ready OD"
@@ -85,7 +86,7 @@ void UI::printBack_Scooters(priQueue<Scooters*>& B) {
 
 void UI::printCancelled_orders(LinkedQueue<Orders*>& CO) {
     cout << "------------ Cancelled Orders IDs ----------------------" << endl;
-    cout<<CO.getCount()<<" Orders:";
+    cout<<CO.getCount()<<" Cancelled:";
     CO.Print();
     cout<<endl;
 }
