@@ -41,14 +41,6 @@ ID(id), size(sz), seats(0), duration(0),
       canShare(false),
       assignedChef(nullptr), assignedScooter(nullptr), assignedTable(nullptr)
 {}
-Orders(int id, OrderType t, int sz, float pr ,int Q):
-ID(id), size(sz), seats(0), duration(0),
-      price(pr), distance(0),
-      TQ(Q), TA(0), TR(0), TS(0), TF(0),
-      type(t),
-      canShare(false),
-      assignedChef(nullptr), assignedScooter(nullptr), assignedTable(nullptr)
-{}
 
 
 
