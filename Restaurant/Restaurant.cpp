@@ -151,5 +151,47 @@ void Restaurant::pendingTOcancelled(Orders* o)
         }
         Cancelled_orders.enqueue(o);
     }
+}
 >>>>>>> f720c1dcfb6f3803cfb4bba5d61e938d562c9e04
+void Restaurant::releaseScooter(Orders* o)
+{
+    Scooters* S = o->getAssignedScooter();
+    S->Return(o->getdistance());
+    if (S->Need_Maint())
+    {
+        Maint_Scooters.enqueue(S);
+    }
+    else
+    {
+        Back_Scooters.enqueue(S,-S->Totaldistance());
+    }
+    o->setAssignedScooter(NULL);
+}
+void Restaurant::assignscooter(Orders* o)
+{
+    Scooters *S= o->getAssignedScooter();
+    int pri;
+    if (!Free_Scooters.isEmpty())
+    {
+        Free_Scooters.dequeue(S,pri);
+        o->setAssignedScooter(S);
+    }
+}
+
+void Restaurant::assigntable(Orders* o) 
+{
+    if (!Free_Tables.isEmpty()) {
+        Tables* t = Free_Tables.getBestFit(o->getSeats());
+        o->setAssignedTable(t);
+        t->setfreeseats(t->getcapacity() - o->getSeats());
+
+        if (o->getCanshare() && t->getfreeseats() > 0) 
+        {
+            Busy_Sharable.enqueue(t, -(t->getfreeseats()));
+        }
+        else
+        {
+            Busy_NoShare.enqueue(t, 0);
+        }
+    }
 }
