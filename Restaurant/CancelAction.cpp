@@ -6,6 +6,6 @@ void CancelAction::Act(Restaurant* pRest) {
     pRest->cancelOrderByID(OrderID);
 }
 
-void CancelAction::printAction() const {
-    cout << "(X, " << ActionTime << ", " << OrderID << ")";
+void CancelAction::printAction(ostream& out) const {
+    out << "(X, " << ActionTime << ", " << OrderID << ")";
 }

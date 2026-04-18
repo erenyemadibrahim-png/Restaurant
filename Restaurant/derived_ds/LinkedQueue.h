@@ -58,7 +58,6 @@ public :
 	bool dequeue(T& frntEntry);  
 	bool peek(T& frntEntry)  const;	
 	void Print() const;
-	void PrintActions(int max=10) const;
 	int getCount() const;
 	~LinkedQueue();
 };
@@ -194,17 +193,5 @@ template <typename T>
 int LinkedQueue<T>::getCount() const {
 	return count;
 }
-template<typename T>
-void LinkedQueue<T>::PrintActions(int max) const {
-    cout << count << " actions remaining: ";
-    Node<T>* curr = frontPtr;
-    int i = 0;
-    while (curr && i < max) {
-        curr->getItem()->printAction();
-        if (curr->getNext() && i < max-1) cout << ", ";
-        curr = curr->getNext();
-        i++;
-    }
-    cout << endl;
-}
+
 #endif

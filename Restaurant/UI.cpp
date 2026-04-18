@@ -15,7 +15,7 @@ void UI::waitForKey() {
 }
 void UI::printActions(LinkedQueue<Action*>& actions) {
     cout << "=============== Actions List ================" << endl;
-    actions.PrintActions();
+    actions.Print();
 }
 void UI::printPending(Pend_OVC& p, LinkedQueue<Orders*>& p_OT,LinkedQueue<Orders*>& p_OVN , priQueue<Orders*>& P_OVG,LinkedQueue<Orders*>&P_ODG,LinkedQueue<Orders*>&P_ODN) {
     cout << "------------- Pending Orders IDs ---------------------" << endl;
@@ -43,7 +43,7 @@ void UI::printCookOrds(Cook_Ords& c) {
 void UI::printReady(RDY_OV &R_OV, LinkedQueue<Orders *> &R_OD, LinkedQueue<Orders *> &R_OT)
 {
     cout << "------------- Ready Orders IDs ---------------------" << endl;
-    cout << R_OV.getCount() << " Ready OV: "; R_OV.Print(); cout << endl;
+    cout << R_OV.getCount() << " Ready OV: "; R_OV.Print() ;
     cout << R_OD.getCount() << " Ready OD: "; R_OD.Print(); cout << endl;
     cout << R_OT.getCount() << " Ready OT: "; R_OT.Print(); cout << endl; // ← was "Ready OD"
 }
@@ -56,7 +56,7 @@ void UI::printFreeTables(Fit_Tables& t) {
 
 void UI::printInserviseOrds(priQueue<Orders *> &InServ_Ords)
 {
-    cout<<"------------In-Service orders [order ID, scooter/Table ID]---------------"<<endl;
+    cout<<"-------------In-Service orders [order ID, scooter/Table ID]--------------"<<endl;
     cout<<InServ_Ords.getCount()<<" Orders: ";
     InServ_Ords.Print();
     cout<<endl;

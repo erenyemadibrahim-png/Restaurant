@@ -21,6 +21,6 @@ void RequestAction::Act(Restaurant* pRest) {
     pRest->addPendingOrder(o);
 }
 
-void RequestAction::printAction() const {
-    cout << "[" << typetostring(type) << ", " << ActionTime << ", " << OrderID << "]";
+void RequestAction::printAction(ostream& out) const {
+    out << "[" << typetostring(type) << ", " << ActionTime << ", " << OrderID << "]";
 }
