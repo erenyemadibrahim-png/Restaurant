@@ -80,21 +80,24 @@ void Restaurant::releaseTable(Orders*o){
 
 
 
+
 void Restaurant::assigntable(Orders* o) 
 {
-    if (!Free_Tables.isEmpty()) {
-        Tables* t = Free_Tables.getBestFit(o->getSeats());
-        o->setAssignedTable(t);
-        t->setfreeseats(t->getcapacity() - o->getSeats());
+    // try sharable tables first, then free tables
+    Tables* t = Busy_Sharable.getBestFit(o->getSeats());
+    if(!t) t = Free_Tables.getBestFit(o->getSeats());
+    if(!t) return; // no table available
 
-        if (o->getCanshare() && t->getfreeseats() > 0) 
-        {
-            Busy_Sharable.enqueue(t, -(t->getfreeseats()));
-        }
-        else
-        {
-            Busy_NoShare.enqueue(t, 0);
-        }
+    o->setAssignedTable(t);
+    t->setfreeseats(t->getfreeseats() - o->getSeats());
+
+    if (o->getCanshare() && t->getfreeseats() > 0) 
+    {
+        Busy_Sharable.enqueue(t, -t->getfreeseats()); // negative because priqueue is descending not ascending
+    }
+    else
+    {
+        Busy_NoShare.enqueue(t, 0); // full or non-sharable
     }
 }
 void Restaurant::assignscooter(Orders* o)
@@ -123,26 +126,68 @@ void Restaurant::releaseScooter(Orders* o)
     o->setAssignedScooter(NULL);
 }
 
-void Restaurant::pendingTOcooking(Orders* o){
-}
-void Restaurant::cookingTOready(Orders*o){
-}
-void Restaurant::readyTOinservice(Orders*o)
+void Restaurant::pendingTOcooking()
 {
-    if (o->getType() == OVC || o->getType() == OVG || o->getType() == OVN)
-    {
-        assignscooter(o);
-        if(!o->getAssignedScooter()) return; // no scooter available stay in ready
-        InServ_Orders.enqueue(o, 0);  ///priority is 0 for phase 1.2
+    Orders* o = nullptr;
+
+    if(!Pend_ODG.isEmpty() && !Free_CS.isEmpty()) Pend_ODG.dequeue(o);
+    else if (!Pend_OVG.isEmpty() && !Free_CS.isEmpty()) { int pri; Pend_OVG.dequeue(o, pri); }
+    else if (!Pend_ODN.isEmpty() && (!Free_CN.isEmpty() || !Free_CS.isEmpty())) Pend_ODN.dequeue(o);
+    else if (!pend_OVC.isEmpty() && (!Free_CN.isEmpty() || !Free_CS.isEmpty())) pend_OVC.dequeue(o);
+    else if (!Pend_OT.isEmpty()  && !Free_CN.isEmpty()) Pend_OT.dequeue(o);
+    else if (!Pend_OVN.isEmpty() && !Free_CN.isEmpty()) Pend_OVN.dequeue(o);
+
+    if(!o) return; // no pending order or no chef available
+
+    Restaurant::assignchef(o);
+    if(!o->getAssignedChef()) return; // chef assignment failed, order stays in pending
+    cook_Ords.enqueue(o, 0); // Phase 2 will use actual cook finish timestep
+}
+void Restaurant::cookingTOready()
+{
+    if(cook_Ords.isEmpty()) return;
+    Orders* o; int pri;
+    cook_Ords.dequeue(o, pri);
+
+    releaseChef(o); // release chef back to free list
+
+    if(o->getType() == OT)  RDY_OT.enqueue(o);
+    else if (o->getType() == ODG || o->getType() == ODN)  RDY_OD.enqueue(o);
+    else RDY_ov.enqueue(o); // OVC, OVG, OVN
+}
+void Restaurant::readyTOinservice()
+{
+    // OT customer picks up straight to finished
+    if(!RDY_OT.isEmpty()){
+        Orders* o; RDY_OT.dequeue(o);
+        Finished_orders.enqueue(o);
         return;
     }
-    // ODG, ODN
-    assigntable(o);
-    if(!o->getAssignedTable()) return; // no table available stay in ready
-    InServ_Orders.enqueue(o, 0);
+
+    // OV assign scooter
+    if(!RDY_ov.isEmpty() && !Free_Scooters.isEmpty()){
+        Orders* o; RDY_ov.dequeue(o);
+        assignscooter(o);
+        if(!o->getAssignedScooter()){ RDY_ov.enqueue(o); return; } // no scooter, put back
+        InServ_Orders.enqueue(o, 0); // Phase 2 will use actual finish timestep
+        return;
+    }
+
+    // OD assign table
+    if(!RDY_OD.isEmpty()){
+        Orders* o; RDY_OD.peek(o); // peek first to check seats before dequeuing
+        Tables* t = Busy_Sharable.getBestFit(o->getSeats());
+        if(!t) t = Free_Tables.getBestFit(o->getSeats());
+        if(!t) return; // no table available, wait
+        RDY_OD.dequeue(o);
+        assigntable(o);
+        if(!o->getAssignedTable()){ RDY_OD.enqueue(o); return; } // no table, put back
+        InServ_Orders.enqueue(o, 0); // Phase 2 will use actual finish timestep
+        return;
+    }
 }
 
-void Restaurant::inserviceTofinished(Orders* o)
+void Restaurant::inserviceTofinished()
 {
     int pri;
     InServ_Orders.dequeue(o, pri);

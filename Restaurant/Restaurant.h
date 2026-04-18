@@ -52,10 +52,10 @@ void assigntable(Orders*o);
 
 
 //order transitions
-void pendingTOcooking(Orders* o);
-void cookingTOready(Orders*o);
-void readyTOinservice(Orders*o);
-void inserviceTofinished(Orders*o);
+void pendingTOcooking();
+void cookingTOready();
+void readyTOinservice();
+void inserviceTofinished();
 
 // Cancel transitions
 void pendingTOcancelled(Orders* o);                   
