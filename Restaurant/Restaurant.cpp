@@ -2,6 +2,7 @@
 #include "Restaurant.h"
 #include <cstdlib>
 #include <ctime>
+#include <cmath>
 using namespace std;
 
 
@@ -82,32 +83,26 @@ void Restaurant::assigntable(Orders* o)
 {
     Tables* t = nullptr;
 
-    if(o->getCanshare())
-    {
-        // order can share: try sharable tables first, then free tables
+    if(o->getCanshare()){
+        // order can share try sharable tables first, then free tables
         t = Busy_Sharable.getBestFit(o->getSeats());
         if(!t) t = Free_Tables.getBestFit(o->getSeats());
     }
-    else
-    {
-        // order cannot share: only free tables
+    else{
+        // order cannot share only free tables
         t = Free_Tables.getBestFit(o->getSeats());
     }
 
-    if(!t) return; // no table available, caller checks o->getAssignedTable() and waits
+    if(!t) return; // no table available, check o->getAssignedTable() and wait
 
     o->setAssignedTable(t);
     t->setfreeseats(t->getfreeseats() - o->getSeats());
 
-    if(o->getCanshare() && t->getfreeseats() > 0)
-    {
-        Busy_Sharable.enqueue(t, -t->getfreeseats()); // negative because priqueue is descending not ascending
-    }
-    else
-    {
-        Busy_NoShare.enqueue(t, 0); // full or non-sharable
-    }
+    if(o->getCanshare() && t->getfreeseats() > 0) Busy_Sharable.enqueue(t, -t->getfreeseats()); // negative because priqueue is descending not ascending
+    else Busy_NoShare.enqueue(t, 0); // full or non-sharable
+    
 }
+
 void Restaurant::assignscooter(Orders* o)
 {
     if (Free_Scooters.isEmpty()) return;
@@ -137,73 +132,172 @@ void Restaurant::releaseScooter(Orders* o)
 void Restaurant::pendingTOcooking()
 {
     Orders* o = nullptr;
+    Orders* temp=nullptr;  //for peeking and checking whether the orders arrival timestep is less than or equal current time step
+    
+    //restaurant flow: dine in->takeaway->delivery
 
-    if(!Pend_ODG.isEmpty() && !Free_CS.isEmpty()) Pend_ODG.dequeue(o);
-    else if (!Pend_OVG.isEmpty() && !Free_CS.isEmpty()) { int pri; Pend_OVG.dequeue(o, pri); }
-    else if (!Pend_ODN.isEmpty() && (!Free_CN.isEmpty() || !Free_CS.isEmpty())) Pend_ODN.dequeue(o);
-    else if (!pend_OVC.isEmpty() && (!Free_CN.isEmpty() || !Free_CS.isEmpty())) pend_OVC.dequeue(o);
-    else if (!Pend_OT.isEmpty()  && !Free_CN.isEmpty()) Pend_OT.dequeue(o);
-    else if (!Pend_OVN.isEmpty() && !Free_CN.isEmpty()) Pend_OVN.dequeue(o);
+    //starting with dine in orders
+    //grilled
+    while(Pend_ODG.peek(temp) && temp->getRequestTime()<=currentTimestep && !Free_CS.isEmpty()){
+        //we first need to check if theres any pending odg orders then whether this order TQ smaller than
+        //or equal to current timestep, and if theres any available special chefs
+        Pend_ODG.dequeue(o);                  //safely dequeue
+        assignchef(o);                        //assign chef accordingly
+        o->setAssignmentTime(currentTimestep);               //set TA
+        Chefs* c=o->getAssignedChef();
+        int size=o->getSize();
+        int TR = currentTimestep + (int)ceil((float)size/c->getSpeed());         //calculate TR
+        o->setReadyTime(TR);
+        cook_Ords.enqueue(o,TR);               //move to cooking orders queue
+    }
+    //normal
+    while(Pend_ODN.peek(temp) && temp->getRequestTime()<=currentTimestep){
+        //we first need to check if theres any pending odn orders then whether this order TQ smaller than
+        //or equal to current timestep
+        //we need to check if theres any available normal chefs, if not check for special chefs
+        if((Free_CN.isEmpty() && !Free_CS.isEmpty()) || !Free_CN.isEmpty()){
+        Pend_ODN.dequeue(o);                  //safely dequeue
+        assignchef(o);                        //assign chef accordingly
+        o->setAssignmentTime(currentTimestep);               //set TA
+        Chefs* c=o->getAssignedChef();
+        int size=o->getSize();
+        int TR = currentTimestep +(int)ceil((float)size/c->getSpeed());         //calculate TR
+        o->setReadyTime(TR);
+        cook_Ords.enqueue(o,TR);               //move to cooking orders queue
+        }
+        else break;
+    }
+    
+    //moving to takeaway orders whic only take normal chefs
+    while(Pend_OT.peek(temp) && temp->getRequestTime()<=currentTimestep && !Free_CN.isEmpty()){
+        //we first need to check if theres any pending ot orders then whether this order TQ smaller than
+        //or equal to current timestep, and if theres any normal chefs available
+        Pend_OT.dequeue(o);                  //safely dequeue
+        assignchef(o);                        //assign chef accordingly
+        o->setAssignmentTime(currentTimestep);               //set TA
+        Chefs* c=o->getAssignedChef();
+        int size=o->getSize();
+        int TR = currentTimestep + (int)ceil((float)size/c->getSpeed());         //calculate TR
+        o->setReadyTime(TR);
+        cook_Ords.enqueue(o,TR);               //move to cooking orders queue
+        
+    }
 
-    if(!o) return; // no pending order or no chef available
-
-    Restaurant::assignchef(o);
-    if(!o->getAssignedChef()) return; // chef assignment failed, order stays in pending
-    cook_Ords.enqueue(o, 0); // Phase 2 will use actual cook finish timestep
+    //and finally delivery orders
+    //grilled
+    int pri;
+    while(Pend_OVG.peek(temp,pri) && temp->getRequestTime()<=currentTimestep && !Free_CS.isEmpty()){
+        //we first need to check if theres any pending ovg orders then whether this order TQ smaller than
+        //or equal to current timestep, and if theres any available special chefs
+        Pend_OVG.dequeue(o,pri);                  //safely dequeue
+        assignchef(o);                        //assign chef accordingly
+        o->setAssignmentTime(currentTimestep);               //set TA
+        Chefs* c=o->getAssignedChef();
+        int size=o->getSize();
+        int TR = currentTimestep + (int)ceil((float)size/c->getSpeed());         //calculate TR
+        o->setReadyTime(TR);
+        cook_Ords.enqueue(o,TR);               //move to cooking orders queue
+    }
+    //cold
+    while(pend_OVC.peek(temp) && temp->getRequestTime()<=currentTimestep){
+        //we first need to check if theres any pending ovc orders then whether this order TQ smaller than
+        //or equal to current timestep
+        //we need to check if theres any available normal chefs, if not check for special chefs
+        if((Free_CN.isEmpty() && !Free_CS.isEmpty()) || !Free_CN.isEmpty()){
+        pend_OVC.dequeue(o);                  //safely dequeue
+        assignchef(o);                        //assign chef accordingly
+        o->setAssignmentTime(currentTimestep);               //set TA
+        Chefs* c=o->getAssignedChef();
+        int size=o->getSize();
+        int TR = currentTimestep + (int)ceil((float)size/c->getSpeed());         //calculate TR
+        o->setReadyTime(TR);
+        cook_Ords.enqueue(o,TR);               //move to cooking orders queue
+        }
+        else {break;}
+    }
+    //normal
+    while(Pend_OVN.peek(temp) && temp->getRequestTime()<=currentTimestep && !Free_CN.isEmpty()){
+        //we first need to check if theres any pending ovn orders then whether this order TQ smaller than
+        //or equal to current timestep, and if theres any normal chefs available
+        Pend_OVN.dequeue(o);                  //safely dequeue
+        assignchef(o);                        //assign chef accordingly
+        o->setAssignmentTime(currentTimestep);               //set TA
+        Chefs* c=o->getAssignedChef();
+        int size=o->getSize();
+        int TR = currentTimestep + (int)ceil((float)size/c->getSpeed());         //calculate TR
+        o->setReadyTime(TR);
+        cook_Ords.enqueue(o,TR);               //move to cooking orders queue
+    }
 }
+
+
 void Restaurant::cookingTOready()
 {
     if(cook_Ords.isEmpty()) return;
-    Orders* o; int pri;
+    Orders* o=nullptr; Orders*temp=nullptr;
+    int pri;
+    while(cook_Ords.peek(temp,pri) && pri<=currentTimestep){
     cook_Ords.dequeue(o, pri);
-
     releaseChef(o); // release chef back to free list
-
     if(o->getType() == OT)  RDY_OT.enqueue(o);
     else if (o->getType() == ODG || o->getType() == ODN)  RDY_OD.enqueue(o);
     else RDY_ov.enqueue(o); // OVC, OVG, OVN
+    }
 }
+
 void Restaurant::readyTOinservice()
 {
-    // OT customer picks up straight to finished
-    if(!RDY_OT.isEmpty()){
-        Orders* o; RDY_OT.dequeue(o);
-        Finished_orders.enqueue(o);
-        return;
+    Orders* o=nullptr; Orders*temp=nullptr;
+    // OT customer picks up the order up after one time step so we set TS as current timestep
+    while(RDY_OT.peek(temp) && temp->getReadyTime()<=currentTimestep){
+        RDY_OT.dequeue(o);
+        o->setServiceStart(currentTimestep);
+        int TF=currentTimestep+1;
+        o->setFinishTime(TF);
+        InServ_Orders.enqueue(o, TF);
     }
+
+    
+
+    // OD assign table
+    while(RDY_OD.peek(temp) && temp->getReadyTime()<=currentTimestep){
+        Tables*t=nullptr;
+        if(temp->getCanshare()){
+            Busy_Sharable.peekBestFit(t,temp->getSeats());
+            if(!t) Free_Tables.peekBestFit(t,temp->getSeats());
+        }
+        else Free_Tables.peekBestFit(t,temp->getSeats());
+
+        if(!t) break;
+
+        RDY_OD.dequeue(o);
+        assigntable(o);
+
+        int TS = currentTimestep;
+        int TF = currentTimestep + o->getDuration();
+        o->setFinishTime(TF);
+        o->setServiceStart(TS);
+        InServ_Orders.enqueue(o, TF);
+    }
+
 
     // OV assign scooter
-    if(!RDY_ov.isEmpty() && !Free_Scooters.isEmpty()){
-        Orders* o; RDY_ov.dequeue(o);
-        assignscooter(o);
-        if(!o->getAssignedScooter()){ RDY_ov.enqueue(o); return; } // no scooter, put back
-        InServ_Orders.enqueue(o, 0); // Phase 2 will use actual finish timestep
-        return;
-    }
-
-    // OD: assign table
-    if(!RDY_OD.isEmpty()){
-    Orders* o; RDY_OD.dequeue(o);
-    assigntable(o);
-    if(!o->getAssignedTable()){ RDY_OD.enqueue(o); return; } // no table, put back
-    InServ_Orders.enqueue(o, 0);
-    return;
-}
+    
 }
 
 void Restaurant::inserviceTofinished()
 {
-    if(InServ_Orders.isEmpty()) return;
-    Orders* o; int pri;
-    InServ_Orders.dequeue(o, pri);
-
-    if(o->getType() == OVC || o->getType() == OVG || o->getType() == OVN){
-        releaseScooter(o);
+    Orders* o=nullptr; Orders* temp=nullptr; int pri;
+    while(InServ_Orders.peek(temp,pri) && temp->getTF()<=currentTimestep){
+        InServ_Orders.dequeue(o, pri);
+        if(o->getType() == OVC || o->getType() == OVG || o->getType() == OVN){
+            releaseScooter(o);
+        }
+        else if(o->getType() == ODG || o->getType() == ODN){
+            releaseTable(o);
+        }
+        Finished_orders.enqueue(o);
     }
-    else if(o->getType() == ODG || o->getType() == ODN){
-        releaseTable(o);
-    }
-    Finished_orders.enqueue(o);
 }
 
 
@@ -257,14 +351,7 @@ void Restaurant::maintTOfree()
 
 void Restaurant::addPendingOrder(Orders* o)
 {
-    switch(o->getType()) {
-        case ODG: Pend_ODG.enqueue(o); break;
-        case ODN: Pend_ODN.enqueue(o); break;
-        case OT:  Pend_OT.enqueue(o);  break;
-        case OVC: pend_OVC.enqueue(o); break;
-        case OVN: Pend_OVN.enqueue(o); break;
-        case OVG: Pend_OVG.enqueue(o, rand() % 100); break; // Phase 2 will use actual priority equation
-    }
+    
 }
 
 void Restaurant::cancelOrderByID(int id)
@@ -292,120 +379,7 @@ void Restaurant::cancelOrderByID(int id)
 
 
 
-///////run random sim function
+///////run sim function
 
 
 
-void Restaurant::runRandomSim() {
-    srand(time(0));
-    int doneCount = 0;
-    int totalOrders = 500;
-
-    // ── 1. Generate 20 tables → Free_Tables ──
-    for (int i = 1; i <= 20; i++) {
-        int cap = (rand() % 8) + 2;
-        Tables* t = new Tables(i, cap);
-        Free_Tables.enqueue(t, -t->getfreeseats());
-    }
-
-    // ── 2. Generate chefs ──
-    for (int i = 1; i <= 2; i++)
-        Free_CS.enqueue(new Chefs(i, CS, 2.0f));
-    for (int i = 3; i <= 5; i++)
-        Free_CN.enqueue(new Chefs(i, CN, 3.0f));
-
-    // ── 3. Generate 10 scooters ──
-    for (int i = 1; i <= 10; i++)
-        Free_Scooters.enqueue(new Scooters(i, 150.0f, 8, 3), -i);
-
-    // ── 4. Generate 500 orders directly into pending lists ──
-    OrderType types[] = { ODG, ODN, OT, OVC, OVG, OVN };
-    for (int i = 1; i <= totalOrders; i++) {
-        OrderType typ = types[rand() % 6];
-        int size     = rand() % 10 + 1;
-        int price    = rand() % 200 + 50;
-        int seats    = rand() % 6 + 1;
-        int duration = rand() % 10 + 1;
-        bool share   = rand() % 2;
-        int distance = rand() % 500 + 100;
-
-        Orders* o = nullptr;
-        if (typ == ODG || typ == ODN)
-            o = new Orders(i, typ, size, price, 0, share, seats, duration);
-        else if (typ == OVC || typ == OVG || typ == OVN)
-            o = new Orders(i, typ, size, price, 0, (float)distance);
-        else
-            o = new Orders(i, typ, size, price, 0);
-
-        addPendingOrder(o);
-    }
-
-    // ── 5. Populate Actions_List with dummy actions for display only ──
-    for (int i = 1; i <= 7; i++) {
-        OrderType t = types[rand() % 6];
-        Actions_List.enqueue(new RequestAction(i, i, t,
-                             rand()%10+1, rand()%200+50));
-    }
-    for (int i = 1; i <= 3; i++)
-        Actions_List.enqueue(new CancelAction(i, rand()%500+1));
-
-    int timestep = 0;
-
-    while (doneCount < totalOrders) {
-        timestep++;
-        cout << "\nTimestep: " << timestep << endl;
-
-        // ── Step 3.1: Pending → Cooking (30 times) ──
-        for (int i = 0; i < 30; i++)
-            pendingTOcooking();
-
-        // ── Step 3.2: Cooking → Ready (75% chance, 15 times) ──
-        for (int i = 0; i < 15; i++)
-            if (rand() % 100 < 75) cookingTOready();
-
-        // ── Step 3.3: Ready → In-Service (10 times) ──
-        for (int i = 0; i < 10; i++)
-            readyTOinservice();
-
-        // ── Step 3.4: Cancel random ID from Pend_OVC ──
-        pendingTOcancelled(rand() % totalOrders + 1);
-
-        // ── Step 3.5: Cancel random ID from RDY_OV ──
-        readyTOcancelled(rand() % totalOrders + 1);
-
-        // ── Step 3.6: Cancel random ID from cook_Ords ──
-        cookingTOcancelled(rand() % totalOrders + 1);
-
-        // ── Step 3.7: In-Service → Finished (25%) ──
-        if (rand() % 100 < 25)
-            inserviceTofinished();
-
-        // ── Step 3.8: Back_Scooters → Free or Maintenance (50%) ──
-        if (rand() % 2 == 0)
-            backTOfree(timestep);
-
-        // ── Step 3.9: Maintenance → Free (50%) ──
-        if (rand() % 2 == 0)
-            maintTOfree();
-
-        doneCount = Finished_orders.getCount() + Cancelled_orders.getCount();
-
-        // ── Step 3.10: Print all lists (except actions per spec) ──
-        ui.printActions(Actions_List);
-        ui.printPending(pend_OVC, Pend_OT, Pend_OVN, Pend_OVG, Pend_ODG, Pend_ODN);
-        ui.printAvalibale_ChefsID(Free_CS, Free_CN);
-        ui.printCookOrds(cook_Ords);
-        ui.printReady(RDY_ov, RDY_OD, RDY_OT);
-        ui.printFree_Scooters(Free_Scooters);
-        ui.printFreeTables(Free_Tables);
-        ui.printInserviseOrds(InServ_Orders);
-        ui.printMaint_Scooters(Maint_Scooters);
-        ui.printBack_Scooters(Back_Scooters);
-        ui.printCancelled_orders(Cancelled_orders);
-        ui.printFinished_orders(Finished_orders);
-        ui.waitForKey();
-    }
-
-    cout << "\nSimulation ended at timestep " << timestep << endl;
-    cout << "Total done: " << doneCount << "/" << totalOrders << endl;
-}

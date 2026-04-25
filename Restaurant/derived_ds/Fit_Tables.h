@@ -33,6 +33,22 @@ public:
         }
         return nullptr;
     }
+
+    bool peekBestFit(Tables*&t, int seatsNeeded){
+        priNode<Tables*>* curr=head;
+        int PRI;
+        while(curr){
+            if(curr->getItem(PRI)->getfreeseats()>=seatsNeeded){
+                t = curr->getItem(PRI);
+                return true;
+            }
+            curr=curr->getNext();
+        }
+        return false;
+    }
+
+
+
     Tables* removeByID(int tableID) {
     priNode<Tables*>* curr = head;
     priNode<Tables*>* prev = nullptr;

@@ -6,13 +6,17 @@ class Chefs
 {
     int ID;
     ChefType type;
-    float speed;
+    int speed;
 public:
-    Chefs(int id=0, ChefType t=CN, float s=0) 
+    Chefs(int id=0, ChefType t=CN, int s=0) 
         : ID(id), type(t), speed(s) {}
 
     int getID()const{return ID;}
     ChefType getType(){return type;}
+
+    int getSpeed() const {return speed;}
+
+
     void print(ostream& out) const {
     out << ID;  // spec only shows IDs
 }

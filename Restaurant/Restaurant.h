@@ -18,27 +18,34 @@ class Restaurant{
     Fit_Tables Free_Tables;
     Fit_Tables Busy_Sharable;
     Fit_Tables Busy_NoShare;
+
     priQueue<Orders*> Pend_OVG;
-    LinkedQueue<Orders*>Pend_OT;
-    LinkedQueue<Orders*>Pend_OVN;
-    priQueue<Orders*> InServ_Orders;
-    LinkedQueue<Orders*> Cancelled_orders;
-    LinkedQueue<Orders*> Finished_orders;
-    Cook_Ords cook_Ords;
     Pend_OVC pend_OVC;
-    priQueue<Scooters*> Free_Scooters;
-    priQueue<Scooters*> Back_Scooters;
-    LinkedQueue<Scooters*> Maint_Scooters;
+    LinkedQueue<Orders*>Pend_OVN;
     LinkedQueue<Orders*>Pend_ODG;
     LinkedQueue<Orders*>Pend_ODN;
-    LinkedQueue<Chefs*>Free_CS;
-    LinkedQueue<Chefs*>Free_CN;
-    LinkedQueue<Action*> Actions_List;
+    LinkedQueue<Orders*>Pend_OT;
+
     LinkedQueue<Orders*> RDY_OD;
     LinkedQueue<Orders*> RDY_OT;
     RDY_OV RDY_ov;
 
+    priQueue<Orders*> InServ_Orders;
+    LinkedQueue<Orders*> Cancelled_orders;
+    LinkedQueue<Orders*> Finished_orders;
+    Cook_Ords cook_Ords;
+
+    priQueue<Scooters*> Free_Scooters;
+    priQueue<Scooters*> Back_Scooters;
+    LinkedQueue<Scooters*> Maint_Scooters;
+
+    LinkedQueue<Chefs*>Free_CS;
+    LinkedQueue<Chefs*>Free_CN;
+
+    LinkedQueue<Action*> Actions_List;
     UI ui; 
+
+    int currentTimestep;
 public:
 
 //chef management
@@ -72,5 +79,5 @@ void maintTOfree();
 void addPendingOrder(Orders* o);
 void cancelOrderByID(int id);
 
-void runRandomSim();
+//void runSim();
 };

@@ -54,7 +54,6 @@ ID(id), size(sz), seats(0), duration(0),
     {
       return distance;
     }
-    int getTQ() const { return TQ; }
 
     Chefs* getAssignedChef()const{return assignedChef;}
     void setAssignedChef(Chefs* c) { assignedChef = c; }
@@ -63,12 +62,21 @@ ID(id), size(sz), seats(0), duration(0),
     Scooters* getAssignedScooter() const { return assignedScooter; }
     void setAssignedScooter(Scooters* s) { assignedScooter = s; }
 
+
     OrderType getType() const { return type; }
+    int getSize() const {return size;}
     bool getCanshare()const { return canShare; }
     int getSeats()const { return seats; }
     Tables* getAssignedTable()const{return assignedTable;}
     void setAssignedTable(Tables*t){assignedTable=t;}
+    int getDuration()const {return duration;}
 
+    void setAssignmentTime(int t){TA=t;}
+    void setReadyTime(int t){TR=t;}
+    void setServiceStart(int t){TS=t;}
+    void setFinishTime(int t){TF=t;}
+    int getRequestTime()const{return TQ;}
+    int getReadyTime()const{return TR;}
 
     // general print — for pending/ready 
     void printID(ostream& out) const {
