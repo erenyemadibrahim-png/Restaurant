@@ -7,37 +7,18 @@ class Tables
     bool isSharable;
 
     public:
-    
     Tables(int id, int cap)
-    : ID(id), capacity(cap), freeSeats(cap), isSharable(false)
-{}
+    : ID(id), capacity(cap), freeSeats(cap), isSharable(false){}
 
+    void setIsSharable(bool s);
+    void resetSeats();
 
+    int getfreeseats() const;
+    int getID() const;
+    int getcapacity() const;
+    void setfreeseats(int seat);
 
-
-
-
-
-
-    void setIsSharable(bool s) { isSharable = s; }
-    void resetSeats() { freeSeats = capacity; }
-
-    int getfreeseats() const{return freeSeats;}
-    int getID() const{return ID;}
-    int getcapacity() const{return capacity;}
-    void setfreeseats(int seat) { freeSeats = seat; }
-
-
-
-
-
-
-
-    void print(ostream& out) const {
-    out << "[T" << ID
-        << ", " << capacity
-        << ", " << freeSeats << "]";
-}
+    void print(ostream& out) const;
 };
 
 inline ostream& operator<<(ostream& out, Tables* t) {

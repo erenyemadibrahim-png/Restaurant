@@ -14,46 +14,18 @@ public:
 	
 	Scooters(int id, int speed, int mainOrd, int mainDur)
     : ID(id), Speed(speed), Main_Ord(mainOrd), Main_Dur(mainDur),
-      count(0), distanceCut(0)
-{}
-
+      count(0), distanceCut(0){}
 	~Scooters(){}
 
-	int getID() const{return ID;}
-
-	bool Need_Maint()
-	{
-		return Main_Ord <= count;
-	}
-	int Totaldistance()
-	{
-		return distanceCut;
-	}
-	void AfterMaint()
-	{
-		count = 0;
-		distanceCut = 0;
-	}
-	void Return( int distance)
-	{
-		distanceCut += distance*2 ;
-		count++;
-	}
-
-	int getSpeed()
-	{
-		return Speed;
-	}
-	int getMain_Ord()
-	{
-		return Main_Ord;
-	}
-	int getCount() {
-		return count;
-	}
-	void print(ostream& out) const {
-    out << ID;
-	}
+	int getID() const;
+	bool Need_Maint();
+	int Totaldistance();
+	void AfterMaint();
+	void Return( int distance);
+	int getSpeed();
+	int getMain_Ord();
+	int getCount();
+	void print(ostream& out) const ;
 };
 inline ostream& operator<<(ostream& out, Scooters* s) {
     s->print(out);
