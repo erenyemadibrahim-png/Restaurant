@@ -103,15 +103,28 @@ void Restaurant::assigntable(Orders* o)
     
 }
 
-void Restaurant::assignscooter(Orders* o)
+void Restaurant::assignscooter()
 {
-    if (Free_Scooters.isEmpty()) return;
-    Scooters *S;
+    Orders* O = nullptr;
+    Scooters* S = nullptr;
     int pri;
-    
-    Free_Scooters.dequeue(S,pri);
-    o->setAssignedScooter(S);
-    
+   
+    while (!Free_Scooters.isEmpty() && !RDY_ov.isEmpty())
+    {
+       
+        Free_Scooters.dequeue(S, pri);
+        RDY_ov.dequeue(O);
+
+        O->setAssignedScooter(S);
+
+        int TS = currentTimestep;
+        int TF = TS + O->getdistance() / S->getSpeed();
+
+        O->setServiceStart(TS);
+        O->setFinishTime(TF);
+
+        InServ_Orders.enqueue(O, TF);
+    }
 }
 
 void Restaurant::releaseScooter(Orders* o)
@@ -282,6 +295,7 @@ void Restaurant::readyTOinservice()
 
 
     // OV assign scooter
+   
     
 }
 
@@ -328,27 +342,62 @@ void Restaurant::readyTOcancelled(int id)
     }
 }
 
-void Restaurant::backTOfree(int timestep)
-{
-    if(Back_Scooters.isEmpty()) return;
-    Scooters* S; int readyT;
-    Back_Scooters.dequeue(S, readyT); // in Phase 1 just release, no time check needed
-    if(S->Need_Maint())
-        Maint_Scooters.enqueue(S);
-    else
-        Free_Scooters.enqueue(S, -S->Totaldistance());
-}
 
-void Restaurant::maintTOfree()
+void Restaurant::checkScooterLists() 
 {
-    if(Maint_Scooters.isEmpty()) return;
     Scooters* S;
-    Maint_Scooters.dequeue(S);
-    S->AfterMaint(); // reset maintenance counter
-    Free_Scooters.enqueue(S, -S->Totaldistance()); // negative because priqueue is descending not ascending
+    int readyT;
+    while (Back_Scooters.peek(S, readyT))
+    {
+        if (readyT <= currentTimestep)
+        {
+            Back_Scooters.dequeue(S, readyT);
+            if (S->Need_Maint())
+            {
+                S->setMaintEndTime( currentTimestep + S->getMaint_Dur());
+                Maint_Scooters.enqueue(S);
+            }
+            else
+                Free_Scooters.enqueue(S, -S->Totaldistance());
+        }
+        else
+            break;
+    }
+ 
+    while (Maint_Scooters.peek(S))
+    {
+        if (S->getMaintEndTime() <= currentTimestep)
+        {
+            Maint_Scooters.dequeue(S);
+            S->AfterMaint(); // reset maintenance counter
+            Free_Scooters.enqueue(S, -S->Totaldistance()); // negative because priqueue is descending not ascending
+        }
+        else
+            break;
+    }
 }
 
+void Restaurant::Check_finished_OV()
+{
+    Orders* O;
+    Scooters* S;
+    int pri;
+    while (InServ_Orders.peek(O,pri))
+    {
+        if (O->getFinishTime() == currentTimestep)
+        {
+            InServ_Orders.dequeue(O, pri);
+            Finished_orders.enqueue(O);
+            S = O->getAssignedScooter();
 
+            int arrivetime = currentTimestep + O->getdistance() / S->getSpeed();
+            Back_Scooters.enqueue(S,arrivetime);
+        }
+        else
+            break;
+    }
+
+}
 void Restaurant::addPendingOrder(Orders* o)
 {
     
@@ -356,6 +405,7 @@ void Restaurant::addPendingOrder(Orders* o)
 
 void Restaurant::cancelOrderByID(int id)
 {
+
     Orders* o = nullptr;
     if(pend_OVC.CancelOrder(id, o)){
         Cancelled_orders.enqueue(o); return; 
@@ -369,17 +419,9 @@ void Restaurant::cancelOrderByID(int id)
     }
 }
 
+void Restaurant::runSim()
+{
 
 
 
-
-
-
-
-
-
-
-///////run sim function
-
-
-
+}

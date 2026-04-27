@@ -10,6 +10,7 @@ private:
 	int Main_Dur;
 	int count;
 	int distanceCut;
+	int MaintEndTime;
 public:
 	
 	Scooters(int id, int speed, int mainOrd, int mainDur)
@@ -25,6 +26,9 @@ public:
 	int getSpeed();
 	int getMain_Ord();
 	int getCount();
+	int getMaint_Dur();
+	void setMaintEndTime(int time);
+	int getMaintEndTime(); 
 	void print(ostream& out) const ;
 };
 inline ostream& operator<<(ostream& out, Scooters* s) {

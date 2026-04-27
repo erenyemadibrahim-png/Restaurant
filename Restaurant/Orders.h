@@ -24,15 +24,15 @@ public:
       type(t),
       canShare(CanS),
       assignedChef(nullptr), assignedScooter(nullptr), assignedTable(nullptr)
-{}
+      {}
   Orders(int id, OrderType t, int sz, int pr ,int Q, int Dis=0):
-ID(id), size(sz), seats(0), duration(0),
+      ID(id), size(sz), seats(0), duration(0),
       price(pr), distance(Dis),
       TQ(Q), TA(0), TR(0), TS(0), TF(0),
       type(t),
       canShare(false),
       assignedChef(nullptr), assignedScooter(nullptr), assignedTable(nullptr)
-{}
+      {}
 
 
 
@@ -75,6 +75,7 @@ ID(id), size(sz), seats(0), duration(0),
     void setReadyTime(int t){TR=t;}
     void setServiceStart(int t){TS=t;}
     void setFinishTime(int t){TF=t;}
+    int getFinishTime() { return TF ; }
     int getRequestTime()const{return TQ;}
     int getReadyTime()const{return TR;}
 

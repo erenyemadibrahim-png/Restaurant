@@ -21,8 +21,8 @@
   <ItemGroup>
     <ClCompile Include="Chefs.cpp" />
     <ClCompile Include="derived_ds\Pend_OVC.cpp" />
+    <ClCompile Include="derived_ds\RDY_OV.cpp" />
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="Orders.cpp" />
     <ClCompile Include="Restaurant.cpp" />
     <ClCompile Include="Scooters.cpp" />
     <ClCompile Include="Tables.cpp" />

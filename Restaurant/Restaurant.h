@@ -53,7 +53,7 @@ void releaseChef(Orders* chef);
 void assignchef(Orders*o);
 //scooter management
 void releaseScooter(Orders* s);
-void assignscooter(Orders*o);
+void assignscooter();
 //table management
 void releaseTable(Orders*t);
 void assigntable(Orders*o);
@@ -71,13 +71,14 @@ void cookingTOcancelled(int id);
 void readyTOcancelled(int id);
 
 //scooters transitions
-void backTOfree(int timestep);
-void maintTOfree();
+void checkScooterLists();
 
+
+void Check_finished_OV();
 
 //order add and request
 void addPendingOrder(Orders* o);
 void cancelOrderByID(int id);
 
-//void runSim();
+void runSim();
 };
