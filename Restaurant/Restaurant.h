@@ -45,7 +45,7 @@ class Restaurant{
     LinkedQueue<Action*> Actions_List;
     UI ui; 
 
-    int currentTimestep;
+    int currentTimestep , TH;
 public:
 
 //chef management
@@ -79,6 +79,9 @@ void Check_finished_OV();
 //order add and request
 void addPendingOrder(Orders* o);
 void cancelOrderByID(int id);
+void LoadInputFile();
+void MovFromActionList();
+void Check_finished_OD();
 
 void runSim();
 };

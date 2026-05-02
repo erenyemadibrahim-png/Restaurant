@@ -35,6 +35,9 @@ public:
                   int seats=0, int duration=0, bool canShare=false, int distance=0)
         : Action(time, id), type(type), size(size), price(price),
           seats(seats), duration(duration), canShare(canShare), distance(distance) {}
+        OrderType getOrderType(){
+            return type;
+        }
         void printAction(ostream& out) const override;
         void Act(Restaurant* pRest) override;
 };

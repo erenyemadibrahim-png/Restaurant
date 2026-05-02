@@ -3,6 +3,8 @@
 #include <cstdlib>
 #include <ctime>
 #include <cmath>
+#include <fstream>
+#include <iostream>
 using namespace std;
 
 
@@ -398,6 +400,41 @@ void Restaurant::Check_finished_OV()
     }
 
 }
+void Restaurant::Check_finished_OD(){
+    while (!InServ_Orders.isEmpty()){
+         Orders* Ord;
+         int pri;
+         InServ_Orders.peek(Ord,pri);
+         OrderType t=Ord->getType();
+         if(t==ODG || t==ODN ){
+            int FT=Ord->getFinishTime();
+            if(FT<= currentTimestep){
+                if(Ord->getCanshare()){
+                    int NO_SEATS=Ord->getSeats();
+                    Tables* table=Ord->getAssignedTable();
+                    NO_SEATS=NO_SEATS+table->getfreeseats();
+                    table->setfreeseats(NO_SEATS);
+                    if(NO_SEATS==table->getcapacity()){
+                        Busy_Sharable.dequeue(table,NO_SEATS);
+                        Free_Tables.enqueue(table,NO_SEATS);
+                    }
+                    InServ_Orders.dequeue(Ord,pri);
+                    Finished_orders.enqueue(Ord);
+                }
+                else{
+                    Tables* table=Ord->getAssignedTable();
+                    table->setfreeseats(table->getcapacity());
+                    Busy_NoShare.dequeue(table,pri);
+                    Free_Tables.enqueue(table,table->getcapacity());
+                    InServ_Orders.dequeue(Ord, pri);
+                    Finished_orders.enqueue(Ord);
+                }
+            }
+            else{break;}
+         }
+         else{break;}
+    }
+}
 void Restaurant::addPendingOrder(Orders* o)
 {
     
@@ -419,6 +456,129 @@ void Restaurant::cancelOrderByID(int id)
     }
 }
 
+void Restaurant::LoadInputFile(){
+ifstream inFile("input.txt");  
+
+    if (!inFile) {
+        cout << "Error: file not found!" << endl;
+        return;
+    }
+
+    cout << "File opened successfully " << endl;
+    int NO_CN ,NO_CS , CN_speed ,CS_speed;
+    inFile>>NO_CN>>NO_CS;
+    inFile>>CN_speed>>CS_speed;
+    int i=1;
+    for(;i<=NO_CN;i++){
+        Chefs *ch=new Chefs(i,CN,CN_speed);
+        Free_CN.enqueue(ch);
+    }
+    for(int k=1;k<=NO_CS;k++){
+        i++;
+        Chefs *ch=new Chefs(i,CS,CS_speed);
+        Free_CS.enqueue(ch);
+    }
+    int NO_Scooters ,Scooter_Speed ,MAIN_ORDS , MAIN_DUR;
+    inFile>>NO_Scooters>>Scooter_Speed;
+    inFile>>MAIN_ORDS>>MAIN_DUR;
+    for(int j=1;j<=NO_Scooters;j++){
+        Scooters * sc=new Scooters (j,Scooter_Speed,MAIN_ORDS,MAIN_DUR);
+        Free_Scooters.enqueue(sc , j);
+    }
+    int Total_NO_Tables , Table_Count , Capacity;
+    inFile>>Total_NO_Tables;
+    i=1;
+    while(Total_NO_Tables){
+        inFile>>Table_Count>>Capacity;
+        for(int j=1;j<=Table_Count;j++){
+            Tables * T=new Tables (i,Capacity);
+            Free_Tables.enqueue(T,i);
+            i++;
+        }
+        Total_NO_Tables=Total_NO_Tables-Table_Count;
+    }
+    int t;
+    inFile>>t;
+    TH=t;
+    int M;
+    inFile>>M;
+    i=1;
+    for(;i<=M;i++){
+        char typeAction;
+        inFile>>typeAction;
+        if(typeAction=='Q'){
+            int tq , id ,s ,p ,noSEATS=0 ,orderDUR=0  ;
+            string type;
+            OrderType t;
+            int DIS=0;
+            char CAN_s='N';
+            bool canSHARE=false;
+            inFile>>type>>tq>>id>>s>>p;
+            if(type=="ODG"){t=ODG;
+            inFile>>noSEATS>>orderDUR>>CAN_s;
+            if(CAN_s=='Y'||CAN_s=='y'){canSHARE=1;}
+            else{canSHARE=0;}
+            }
+            else if(type=="ODN"){t=ODN;
+            inFile>>noSEATS>>orderDUR>>CAN_s;
+            if(CAN_s=='Y'||CAN_s=='y'){canSHARE=1;}
+            else{canSHARE=0;}
+            }
+            else if(type=="OT"){t=OT;}
+            else if(type=="OVC"){t=OVC;
+            inFile>>DIS;
+            }
+            else if(type=="OVN"){t=OVN;
+            inFile>>DIS;
+            }
+            else if(type=="OVG"){t=OVG;
+            inFile>>DIS;
+            }
+            else {
+            cout << "Invalid order type!" << endl;
+            continue;
+            }
+            
+            RequestAction * ac =new RequestAction(tq,id,t,s,p,noSEATS,orderDUR,canSHARE,DIS);
+            Actions_List.enqueue(ac);
+            continue;
+        }
+        if(typeAction=='X'){
+            int tq , id  ;
+            
+            inFile>>tq>>id;
+            
+            CancelAction * ac =new CancelAction(tq,id);
+            Actions_List.enqueue(ac);
+            continue;
+        }
+    }
+
+}
+//OrderType T =R->getOrderType();
+// if (Actions_List.isEmpty()) return;
+void Restaurant::MovFromActionList(){
+   
+    while (!Actions_List.isEmpty()){
+   Action* A;
+   Actions_List.peek(A);
+   int t=A->getActionTime();
+   if (t== currentTimestep){
+   RequestAction* R = dynamic_cast<RequestAction*>(A);
+   if(R){
+    Actions_List.dequeue(A);
+    R->Act(this);
+   }
+   else{
+    CancelAction * CA=dynamic_cast<CancelAction*>(A);
+    Actions_List.dequeue(A);
+    CA->Act(this);
+   }
+}
+else{break;}
+}
+return;
+}
 void Restaurant::runSim()
 {
 
