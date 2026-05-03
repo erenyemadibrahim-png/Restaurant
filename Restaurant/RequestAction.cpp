@@ -5,7 +5,10 @@
 void RequestAction::Act(Restaurant* pRest) {
     Orders* o = nullptr;
 
-    if (type == ODG || type == ODN) {
+    if(type == COMBO) {
+        o = new ComboOrder(OrderID, size, price, ActionTime, distance, numChefs, numScooters);
+    }
+    else if (type == ODG || type == ODN) {
         // dine-in constructor
         o = new Orders(OrderID, type, size, price, ActionTime, canShare, seats, duration);
     }

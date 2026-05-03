@@ -17,8 +17,9 @@ void UI::printActions(LinkedQueue<Action*>& actions) {
     cout << "=============== Actions List ================" << endl;
     actions.Print();
 }
-void UI::printPending(Pend_OVC& p, LinkedQueue<Orders*>& p_OT,LinkedQueue<Orders*>& p_OVN , priQueue<Orders*>& P_OVG,LinkedQueue<Orders*>&P_ODG,LinkedQueue<Orders*>&P_ODN) {
+void UI::printPending(Pend_OVC& p, LinkedQueue<Orders*>& p_OT,LinkedQueue<Orders*>& p_OVN , priQueue<Orders*>& P_OVG,LinkedQueue<Orders*>&P_ODG,LinkedQueue<Orders*>&P_ODN, LinkedQueue<Orders*>& P_COMBO) {
     cout << "------------- Pending Orders IDs ---------------------" << endl;
+     cout << P_COMBO.getCount() << " COMBO: "; P_COMBO.Print(); cout << endl;
     cout << p.getCount() << " OVC: "; 
     p.Print_OVC(); cout << endl;
     cout << p_OT.getCount() << " OT: "; 
@@ -40,9 +41,10 @@ void UI::printCookOrds(Cook_Ords& c) {
     cout<<endl;
 }
 
-void UI::printReady(RDY_OV &R_OV, LinkedQueue<Orders *> &R_OD, LinkedQueue<Orders *> &R_OT)
+void UI::printReady(RDY_OV &R_OV, LinkedQueue<Orders *> &R_OD, LinkedQueue<Orders *> &R_OT,LinkedQueue<Orders*>& R_COMBO)
 {
     cout << "------------- Ready Orders IDs ---------------------" << endl;
+      cout << R_COMBO.getCount() << " Ready COMBO: "; R_COMBO.Print(); cout << endl;
     cout << R_OV.getCount() << " Ready OV: "; R_OV.Print() ;
     cout << R_OD.getCount() << " Ready OD: "; R_OD.Print(); cout << endl;
     cout << R_OT.getCount() << " Ready OT: "; R_OT.Print(); cout << endl; // ← was "Ready OD"
@@ -109,3 +111,7 @@ void UI::printAvalibale_ChefsID(LinkedQueue<Chefs *> &CS, LinkedQueue<Chefs *> &
  cout<<"]"<<endl;
 
 }
+
+
+
+

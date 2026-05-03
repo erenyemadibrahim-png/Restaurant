@@ -7,6 +7,7 @@
 using namespace std;
 class Orders
 {
+protected:
     int ID, size, seats, duration;
     int price, distance;
     int TQ, TA, TR, TS, TF;
@@ -115,6 +116,7 @@ void printToFile(ostream& out) const {
 }
 
 
+virtual ~Orders() {}
     
 };
 

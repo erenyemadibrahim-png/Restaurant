@@ -30,16 +30,22 @@ class RequestAction : public Action {
     int seats, duration;
     bool canShare;
     int distance;
+    int numChefs;    // COMBO 
+    int numScooters; // COMBO 
+
 public:
-    RequestAction(int time, int id, OrderType type, int size, int price,
-                  int seats=0, int duration=0, bool canShare=false, int distance=0)
-        : Action(time, id), type(type), size(size), price(price),
-          seats(seats), duration(duration), canShare(canShare), distance(distance) {}
-        OrderType getOrderType(){
-            return type;
-        }
-        void printAction(ostream& out) const override;
-        void Act(Restaurant* pRest) override;
+    
+     RequestAction(int time, int id, OrderType t, int sz, int pr,
+                  int seats=0, int duration=0, bool canShare=false,
+                  int distance=0, int nChefs=0, int nScooters=0)
+        : Action(time, id), type(t), size(sz), price(pr),
+          seats(seats), duration(duration), canShare(canShare),
+          distance(distance), numChefs(nChefs), numScooters(nScooters) {}
+
+
+    OrderType getOrderType() { return type; }
+    void printAction(ostream& out) const override;
+    void Act(Restaurant* pRest) override;
 };
 
 class CancelAction : public Action {

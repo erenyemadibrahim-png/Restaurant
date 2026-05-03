@@ -33,6 +33,17 @@ void Restaurant::assignchef(Orders*o){
 }
 
 void Restaurant::releaseChef(Orders*o){
+    if(o->getType() == COMBO) {
+        ComboOrder* co = dynamic_cast<ComboOrder*>(o);
+        Chefs** chefs = co->getAssignedChefs();
+        int n = co->getNumChefsAssigned();
+        for(int i = 0; i < n; i++) {
+            if(chefs[i]->getType() == CS) Free_CS.enqueue(chefs[i]);
+            else Free_CN.enqueue(chefs[i]);
+        }
+        co->clearChefs();
+        return;
+    }
     Chefs*c=o->getAssignedChef();
     o->setAssignedChef(nullptr);
     if(c->getType()==CS) {Free_CS.enqueue(c); return;}    //checks for type of chef
@@ -105,32 +116,27 @@ void Restaurant::assigntable(Orders* o)
     
 }
 
-void Restaurant::assignscooter()
-{
-    Orders* O = nullptr;
-    Scooters* S = nullptr;
-    int pri;
-   
-    while (!Free_Scooters.isEmpty() && !RDY_ov.isEmpty())
-    {
-       
-        Free_Scooters.dequeue(S, pri);
-        RDY_ov.dequeue(O);
 
-        O->setAssignedScooter(S);
-
-        int TS = currentTimestep;
-        int TF = TS + O->getdistance() / S->getSpeed();
-
-        O->setServiceStart(TS);
-        O->setFinishTime(TF);
-
-        InServ_Orders.enqueue(O, TF);
-    }
-}
 
 void Restaurant::releaseScooter(Orders* o)
 {
+
+
+    if(o->getType() == COMBO) {
+        ComboOrder* co = dynamic_cast<ComboOrder*>(o);
+        Scooters** scooters = co->getAssignedScooters();
+        int n = co->getNumScootersAssigned();
+        for(int i = 0; i < n; i++) {
+            scooters[i]->Return(co->getdistance());
+            if(scooters[i]->Need_Maint())
+                Maint_Scooters.enqueue(scooters[i]);
+            else
+                Back_Scooters.enqueue(scooters[i], -scooters[i]->Totaldistance());
+        }
+        co->clearScooters();
+        return;
+    }
+
     Scooters* S = o->getAssignedScooter();
     S->Return(o->getdistance());
     if (S->Need_Maint())
@@ -144,11 +150,69 @@ void Restaurant::releaseScooter(Orders* o)
     o->setAssignedScooter(NULL);
 }
 
+void Restaurant::assignscooter(Orders* O)
+{
+    Scooters* S = nullptr;
+    int pri;
+    Free_Scooters.dequeue(S, pri);
+    O->setAssignedScooter(S);
+}
+
+void Restaurant::assignscooterCombo(ComboOrder* co) {
+    int needed = co->getNumScootersNeeded();
+    for(int i = 0; i < needed; i++) {
+        Scooters* S = nullptr;
+        int pri;
+        Free_Scooters.dequeue(S, pri);
+        co->addScooter(S);
+    }
+}
+
 void Restaurant::pendingTOcooking()
 {
     Orders* o = nullptr;
     Orders* temp=nullptr;  //for peeking and checking whether the orders arrival timestep is less than or equal current time step
-    
+    //COMBO orders highest priority
+{
+    Orders* temp = nullptr;
+    while(Pend_COMBO.peek(temp) && temp->getRequestTime() <= currentTimestep) {
+        ComboOrder* co = dynamic_cast<ComboOrder*>(temp);
+        int needed = co->getNumChefsNeeded();
+
+        // Must have at least 1 CS, and enough total chefs
+        if(Free_CS.isEmpty()) break;
+        if(Free_CS.getCount() + Free_CN.getCount() < needed) break;
+
+        Orders* o; 
+        Pend_COMBO.dequeue(o);
+        co = dynamic_cast<ComboOrder*>(o);
+
+        co->setAssignmentTime(currentTimestep);
+
+        // Assign 1 CS (
+        Chefs* c;
+        Free_CS.dequeue(c);
+        co->addChef(c);
+
+        // Assign remaining chefs CN fall back to CS
+        for(int i = 1; i < needed; i++) {
+            if(!Free_CN.isEmpty()) { Free_CN.dequeue(c); }
+            else                   { Free_CS.dequeue(c); }
+            co->addChef(c);
+        }
+
+        // Cook time = ceil(size / total speed of all assigned chefs)
+        int totalSpeed = 0;
+        Chefs** chefs = co->getAssignedChefs();
+        for(int i = 0; i < co->getNumChefsAssigned(); i++)
+            totalSpeed += chefs[i]->getSpeed();
+
+        int TR = currentTimestep + (int)ceil((float)co->getSize() / totalSpeed);
+        co->setReadyTime(TR);
+        cook_Ords.enqueue(o, TR);
+    }
+}
+//now continue ODG, ODN, OT, OVG, OVC, OVN
     //restaurant flow: dine in->takeaway->delivery
 
     //starting with dine in orders
@@ -254,7 +318,8 @@ void Restaurant::cookingTOready()
     while(cook_Ords.peek(temp,pri) && pri<=currentTimestep){
     cook_Ords.dequeue(o, pri);
     releaseChef(o); // release chef back to free list
-    if(o->getType() == OT)  RDY_OT.enqueue(o);
+    if(o->getType() == COMBO)  RDY_COMBO.enqueue(o);
+    else if(o->getType() == OT)  RDY_OT.enqueue(o);
     else if (o->getType() == ODG || o->getType() == ODN)  RDY_OD.enqueue(o);
     else RDY_ov.enqueue(o); // OVC, OVG, OVN
     }
@@ -263,13 +328,38 @@ void Restaurant::cookingTOready()
 void Restaurant::readyTOinservice()
 {
     Orders* o=nullptr; Orders*temp=nullptr;
+    while(!RDY_COMBO.isEmpty() && !Free_Scooters.isEmpty()) {
+        // peek to check if enough scooters available
+        Orders* peek = nullptr;
+        RDY_COMBO.peek(peek);
+        ComboOrder* co = dynamic_cast<ComboOrder*>(peek);
+
+        if(Free_Scooters.getCount() < co->getNumScootersNeeded()) break;
+        if(peek->getReadyTime() > currentTimestep) break;
+
+        RDY_COMBO.dequeue(o);
+        co = dynamic_cast<ComboOrder*>(o);
+
+        assignscooterCombo(co);
+
+        int TS = currentTimestep;
+        // TF = latest arrival among all scooters (same distance, different speeds)
+        int maxTF = 0;
+        Scooters** scooters = co->getAssignedScooters();
+        for(int i = 0; i < co->getNumScootersAssigned(); i++) {
+            int tf = TS + co->getdistance() / scooters[i]->getSpeed();
+            if(tf > maxTF) maxTF = tf;
+        }
+
+        co->setServiceStart(TS);
+        co->setFinishTime(maxTF);
+        InServ_Orders.enqueue(o, maxTF);
+    }
+
     // OT customer picks up the order up after one time step so we set TS as current timestep
     while(RDY_OT.peek(temp) && temp->getReadyTime()<=currentTimestep){
         RDY_OT.dequeue(o);
-        o->setServiceStart(currentTimestep);
-        int TF=currentTimestep+1;
-        o->setFinishTime(TF);
-        InServ_Orders.enqueue(o, TF);
+        FinalizeOT(o);
     }
 
     
@@ -297,22 +387,34 @@ void Restaurant::readyTOinservice()
 
 
     // OV assign scooter
-   
+     /////assign scooter i think shouldnt do all of this
+   while (!Free_Scooters.isEmpty() && !RDY_ov.isEmpty())
+    {
+        RDY_ov.dequeue(o);
+        assignscooter(o);
+
+        int TS = currentTimestep;
+        int TF = TS + o->getdistance() / o->getAssignedScooter()->getSpeed();
+
+        o->setServiceStart(TS);
+        o->setFinishTime(TF);
+
+        InServ_Orders.enqueue(o, TF);
+    }
     
 }
 
 void Restaurant::inserviceTofinished()
 {
-    Orders* o=nullptr; Orders* temp=nullptr; int pri;
+    Orders* temp=nullptr; int pri;
     while(InServ_Orders.peek(temp,pri) && temp->getTF()<=currentTimestep){
-        InServ_Orders.dequeue(o, pri);
-        if(o->getType() == OVC || o->getType() == OVG || o->getType() == OVN){
-            releaseScooter(o);
-        }
-        else if(o->getType() == ODG || o->getType() == ODN){
-            releaseTable(o);
-        }
-        Finished_orders.enqueue(o);
+    
+        InServ_Orders.dequeue(temp, pri);
+
+        if(temp->getType()==ODG||temp->getType()==ODN){Check_finished_OD(temp);}
+        else Check_finished_OV(temp);
+
+        Finished_orders.enqueue(temp);
     }
 }
 
@@ -379,62 +481,26 @@ void Restaurant::checkScooterLists()
     }
 }
 
-void Restaurant::Check_finished_OV()
-{
-    Orders* O;
-    Scooters* S;
-    int pri;
-    while (InServ_Orders.peek(O,pri))
-    {
-        if (O->getFinishTime() == currentTimestep)
-        {
-            InServ_Orders.dequeue(O, pri);
-            Finished_orders.enqueue(O);
-            S = O->getAssignedScooter();
-
-            int arrivetime = currentTimestep + O->getdistance() / S->getSpeed();
-            Back_Scooters.enqueue(S,arrivetime);
-        }
-        else
-            break;
-    }
-
+void Restaurant::Check_finished_OV(Orders*o){
+    releaseScooter(o);
+    o->setFinishTime(currentTimestep);
 }
-void Restaurant::Check_finished_OD(){
-    while (!InServ_Orders.isEmpty()){
-         Orders* Ord;
-         int pri;
-         InServ_Orders.peek(Ord,pri);
-         OrderType t=Ord->getType();
-         if(t==ODG || t==ODN ){
-            int FT=Ord->getFinishTime();
-            if(FT<= currentTimestep){
-                if(Ord->getCanshare()){
-                    int NO_SEATS=Ord->getSeats();
-                    Tables* table=Ord->getAssignedTable();
-                    NO_SEATS=NO_SEATS+table->getfreeseats();
-                    table->setfreeseats(NO_SEATS);
-                    if(NO_SEATS==table->getcapacity()){
-                        Busy_Sharable.dequeue(table,NO_SEATS);
-                        Free_Tables.enqueue(table,NO_SEATS);
-                    }
-                    InServ_Orders.dequeue(Ord,pri);
-                    Finished_orders.enqueue(Ord);
-                }
-                else{
-                    Tables* table=Ord->getAssignedTable();
-                    table->setfreeseats(table->getcapacity());
-                    Busy_NoShare.dequeue(table,pri);
-                    Free_Tables.enqueue(table,table->getcapacity());
-                    InServ_Orders.dequeue(Ord, pri);
-                    Finished_orders.enqueue(Ord);
-                }
-            }
-            else{break;}
-         }
-         else{break;}
-    }
+void Restaurant::Check_finished_OD(Orders*o){
+    releaseTable(o);
+    o->setFinishTime(currentTimestep);
 }
+void Restaurant::FinalizeOT(Orders*o){
+    o->setServiceStart(currentTimestep);
+    int TF=currentTimestep+1;
+    o->setFinishTime(TF);
+    InServ_Orders.enqueue(o, TF);
+}
+
+
+
+
+
+
 void Restaurant::addPendingOrder(Orders* o)
 {
     
@@ -543,7 +609,7 @@ ifstream inFile("input.txt");
             Actions_List.enqueue(ac);
             continue;
         }
-        if(typeAction=='X'){
+        else if(typeAction=='X'){
             int tq , id  ;
             
             inFile>>tq>>id;
@@ -552,6 +618,17 @@ ifstream inFile("input.txt");
             Actions_List.enqueue(ac);
             continue;
         }
+       else if(typeAction == 'C') {
+                string type;        // reads "COMBO"
+                int tq, id, s, p;
+                int DIS, nChefs, nScooters;
+                
+                inFile >> type >> tq >> id >> s >> p >> DIS >> nChefs >> nScooters;
+                 
+                RequestAction* ac = new RequestAction(tq, id, COMBO, s, p, 0, 0, false, DIS, nChefs, nScooters);
+                continue;
+            }
+        
     }
 
 }

@@ -2,6 +2,7 @@
 #include "derived_ds/priQueue.h"
 #include "Chefs.h"
 #include "Orders.h"
+#include "ComboOrders.h"
 #include "Scooters.h"
 #include "Tables.h"
 #include "Defs.h"
@@ -25,10 +26,12 @@ class Restaurant{
     LinkedQueue<Orders*>Pend_ODG;
     LinkedQueue<Orders*>Pend_ODN;
     LinkedQueue<Orders*>Pend_OT;
+    LinkedQueue<Orders*>Pend_COMBO;
 
     LinkedQueue<Orders*> RDY_OD;
     LinkedQueue<Orders*> RDY_OT;
     RDY_OV RDY_ov;
+    LinkedQueue<Orders*> RDY_COMBO;
 
     priQueue<Orders*> InServ_Orders;
     LinkedQueue<Orders*> Cancelled_orders;
@@ -53,7 +56,8 @@ void releaseChef(Orders* chef);
 void assignchef(Orders*o);
 //scooter management
 void releaseScooter(Orders* s);
-void assignscooter();
+void assignscooter(Orders* o);
+void assignscooterCombo(ComboOrder* co); //combo 
 //table management
 void releaseTable(Orders*t);
 void assigntable(Orders*o);
@@ -73,15 +77,18 @@ void readyTOcancelled(int id);
 //scooters transitions
 void checkScooterLists();
 
-
-void Check_finished_OV();
+//utility functions
+void FinalizeOT(Orders* o);
+void Check_finished_OV(Orders* o);  
+void Check_finished_OD(Orders* o);
 
 //order add and request
 void addPendingOrder(Orders* o);
 void cancelOrderByID(int id);
+
 void LoadInputFile();
 void MovFromActionList();
-void Check_finished_OD();
+
 
 void runSim();
 };

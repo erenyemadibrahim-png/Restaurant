@@ -19,9 +19,9 @@ int mode;
 public:
     int getMode();
     void waitForKey();
-    void printPending(Pend_OVC& p, LinkedQueue<Orders*>& p_OT, LinkedQueue<Orders*>& p_OVN , priQueue<Orders*>& P_OVG,LinkedQueue<Orders*>&P_ODG,LinkedQueue<Orders*>&P_ODN);
+    void printPending(Pend_OVC& p, LinkedQueue<Orders*>& p_OT, LinkedQueue<Orders*>& p_OVN , priQueue<Orders*>& P_OVG,LinkedQueue<Orders*>&P_ODG,LinkedQueue<Orders*>&P_ODN,LinkedQueue<Orders*>& P_COMBO);
     void printCookOrds(Cook_Ords& c);
-    void printReady(RDY_OV &R_OV ,LinkedQueue<Orders*>&R_OD ,LinkedQueue<Orders*>&R_OT);
+    void printReady(RDY_OV &R_OV ,LinkedQueue<Orders*>&R_OD ,LinkedQueue<Orders*>&R_OT,LinkedQueue<Orders*>& R_COMBO);
     void printFree_Scooters(priQueue<Scooters*>& F);
     void printFreeTables(Fit_Tables& t);
     void printInserviseOrds(priQueue<Orders*> &InServ_Ords);
@@ -31,5 +31,7 @@ public:
     void printFinished_orders(LinkedQueue<Orders*>& FO);
     void printActions(LinkedQueue<Action*>& actions);
     void printAvalibale_ChefsID (LinkedQueue<Chefs*>& CS , LinkedQueue<Chefs*>& CN);
+    
+
     
 };

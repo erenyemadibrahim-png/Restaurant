@@ -6,7 +6,7 @@ using namespace std;
 #include <string>
 
 enum OrderType {
-    ODG, ODN, OT, OVC, OVN, OVG
+    ODG, ODN, OT, OVC, OVN, OVG, COMBO
 };
 
 inline string typetostring(OrderType t) {
