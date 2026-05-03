@@ -407,14 +407,26 @@ void Restaurant::readyTOinservice()
 void Restaurant::inserviceTofinished()
 {
     Orders* temp=nullptr; int pri;
-    while(InServ_Orders.peek(temp,pri) && temp->getTF()<=currentTimestep){
-    
-        InServ_Orders.dequeue(temp, pri);
+    while(InServ_Orders.peek(temp,pri)){
 
-        if(temp->getType()==ODG||temp->getType()==ODN){Check_finished_OD(temp);}
-        else Check_finished_OV(temp);
-
-        Finished_orders.enqueue(temp);
+        if(temp->getType()==ODG||temp->getType()==ODN){
+            bool finished= Check_finished_OD(temp);
+            if(finished) {InServ_Orders.dequeue(temp,pri); continue;}
+            else break;
+        }
+        else if(temp->getType()==OVC||temp->getType()==OVN||temp->getType()==OVG){
+            bool finished= Check_finished_OV(temp);
+            if(finished) {InServ_Orders.dequeue(temp,pri); continue;}
+            else break;
+        }
+        else if(temp->getType()== OT) {
+            if(temp->getFinishTime()<=currentTimestep){
+                InServ_Orders.dequeue(temp,pri);
+                Finished_orders.enqueue(temp);
+            }
+            else break;
+        }
+        else break;
     }
 }
 
@@ -481,13 +493,23 @@ void Restaurant::checkScooterLists()
     }
 }
 
-void Restaurant::Check_finished_OV(Orders*o){
+bool Restaurant::Check_finished_OV(Orders*o){
+     if(o->getFinishTime()<=currentTimestep){
     releaseScooter(o);
     o->setFinishTime(currentTimestep);
+    Finished_orders.enqueue(o);
+    return true;
+    }
+    return false;
 }
-void Restaurant::Check_finished_OD(Orders*o){
+bool Restaurant::Check_finished_OD(Orders*o){
+    if(o->getFinishTime()<=currentTimestep){
     releaseTable(o);
     o->setFinishTime(currentTimestep);
+    Finished_orders.enqueue(o);
+    return true;
+    }
+    return false;
 }
 void Restaurant::FinalizeOT(Orders*o){
     o->setServiceStart(currentTimestep);
@@ -495,10 +517,6 @@ void Restaurant::FinalizeOT(Orders*o){
     o->setFinishTime(TF);
     InServ_Orders.enqueue(o, TF);
 }
-
-
-
-
 
 
 void Restaurant::addPendingOrder(Orders* o)
@@ -637,20 +655,20 @@ ifstream inFile("input.txt");
 void Restaurant::MovFromActionList(){
    
     while (!Actions_List.isEmpty()){
-   Action* A;
-   Actions_List.peek(A);
-   int t=A->getActionTime();
-   if (t== currentTimestep){
-   RequestAction* R = dynamic_cast<RequestAction*>(A);
-   if(R){
-    Actions_List.dequeue(A);
-    R->Act(this);
-   }
-   else{
-    CancelAction * CA=dynamic_cast<CancelAction*>(A);
-    Actions_List.dequeue(A);
-    CA->Act(this);
-   }
+        Action* A;
+        Actions_List.peek(A);
+        int t=A->getActionTime();
+        if (t== currentTimestep){
+        RequestAction* R = dynamic_cast<RequestAction*>(A);
+        if(R){
+            Actions_List.dequeue(A);
+            R->Act(this);
+        }
+        else{
+            CancelAction * CA=dynamic_cast<CancelAction*>(A);
+            Actions_List.dequeue(A);
+            CA->Act(this);
+        }
 }
 else{break;}
 }

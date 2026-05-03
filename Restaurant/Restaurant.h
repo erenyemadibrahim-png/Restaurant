@@ -79,8 +79,8 @@ void checkScooterLists();
 
 //utility functions
 void FinalizeOT(Orders* o);
-void Check_finished_OV(Orders* o);  
-void Check_finished_OD(Orders* o);
+bool Check_finished_OV(Orders* o);  
+bool Check_finished_OD(Orders* o);
 
 //order add and request
 void addPendingOrder(Orders* o);
