@@ -41,6 +41,7 @@ class Restaurant{
     priQueue<Scooters*> Free_Scooters;
     priQueue<Scooters*> Back_Scooters;
     LinkedQueue<Scooters*> Maint_Scooters;
+    LinkedQueue<Scooters*> Rescue_Scooters;
 
     LinkedQueue<Chefs*>Free_CS;
     LinkedQueue<Chefs*>Free_CN;
@@ -76,6 +77,8 @@ void readyTOcancelled(int id);
 
 //scooters transitions
 void checkScooterLists();
+
+void ScooterFailures();
 
 //utility functions
 void FinalizeOT(Orders* o);

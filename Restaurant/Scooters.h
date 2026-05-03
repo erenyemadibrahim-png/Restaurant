@@ -8,14 +8,17 @@ private:
 	int Speed;
 	int Main_Ord;
 	int Main_Dur;
-	int count;
+	int countout;
 	int distanceCut;
+	int faildistance;
+	int failtime;
+	bool ItwillFail;
 	int MaintEndTime;
 public:
 	
 	Scooters(int id, int speed, int mainOrd, int mainDur)
     : ID(id), Speed(speed), Main_Ord(mainOrd), Main_Dur(mainDur),
-      count(0), distanceCut(0){}
+      countout(0), distanceCut(0){}
 	~Scooters(){}
 
 	int getID() const;
@@ -25,8 +28,14 @@ public:
 	void Return( int distance);
 	int getSpeed();
 	int getMain_Ord();
-	int getCount();
+	int getCountout();
 	int getMaint_Dur();
+	int getfailtime();
+	int getfaildistance();
+	bool getItWillFail();
+	void setItWillFail(bool willFail);
+	void setfailtime(int time);
+	void setfaildistance(int distance);
 	void setMaintEndTime(int time);
 	int getMaintEndTime(); 
 	void print(ostream& out) const ;

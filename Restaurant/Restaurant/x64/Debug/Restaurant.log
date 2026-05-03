@@ -1,5 +1,5 @@
-﻿  Restaurant.cpp
-D:\Restaurant new\Restaurant\Orders.h(22,26): warning C4244: 'initializing': conversion from 'float' to 'int', possible loss of data
-  (compiling source file 'Restaurant.cpp')
-  
-  Restaurant.vcxproj -> D:\Restaurant new\Restaurant\x64\Debug\Restaurant.exe
+﻿Restaurant.obj : error LNK2001: unresolved external symbol "public: virtual void __cdecl RequestAction::printAction(class std::basic_ostream<char,struct std::char_traits<char> > &)const " (?printAction@RequestAction@@UEBAXAEAV?$basic_ostream@DU?$char_traits@D@std@@@std@@@Z)
+Restaurant.obj : error LNK2001: unresolved external symbol "public: virtual void __cdecl RequestAction::Act(class Restaurant *)" (?Act@RequestAction@@UEAAXPEAVRestaurant@@@Z)
+Restaurant.obj : error LNK2001: unresolved external symbol "public: virtual void __cdecl CancelAction::Act(class Restaurant *)" (?Act@CancelAction@@UEAAXPEAVRestaurant@@@Z)
+Restaurant.obj : error LNK2001: unresolved external symbol "public: virtual void __cdecl CancelAction::printAction(class std::basic_ostream<char,struct std::char_traits<char> > &)const " (?printAction@CancelAction@@UEBAXAEAV?$basic_ostream@DU?$char_traits@D@std@@@std@@@Z)
+D:\Restaurant new\Restaurant\x64\Debug\Restaurant.exe : fatal error LNK1120: 4 unresolved externals
