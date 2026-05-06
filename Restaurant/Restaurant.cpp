@@ -620,19 +620,16 @@ void Restaurant::ScooterFailures()
            int failDist = O->getAssignedScooter()->getfaildistance();
            int remaining = O->getdistance() - failDist;
 
-           int returnTime = currentTimestep + failDist / failedS->getSpeed();
-           Back_Scooters.enqueue(failedS, returnTime);
-
            if (!Free_Scooters.isEmpty())
            {
                Scooters* rescueS = nullptr;
                int p;
                Free_Scooters.dequeue(rescueS, p);
 
-               int timeToReach = currentTimestep + failDist / rescueS->getSpeed();
-               int timeToFinish = timeToReach + remaining / rescueS->getSpeed();
+               int returnTime = currentTimestep +( failDist / failedS->getSpeed() )*2;
+               Back_Scooters.enqueue(failedS, returnTime);
 
-               int rescueReturn = timeToFinish + O->getdistance() / rescueS->getSpeed();
+               int timeToFinish = currentTimestep + O->getdistance() / rescueS->getSpeed();
 
                O->setAssignedScooter(rescueS);
                O->setFinishTime(timeToFinish);
@@ -640,6 +637,11 @@ void Restaurant::ScooterFailures()
                Rescue_Scooters.enqueue(rescueS);
                temp.enqueue(O);
            }
+           else
+           {
+               temp.enqueue(O);
+           }
+           
        }
        else {
            temp.enqueue(O); 
