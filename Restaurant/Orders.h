@@ -71,6 +71,7 @@ public:
 
     OrderType getType() const { return type; }
     int getSize() const {return size;}
+    int getprice() const{return price;}
     bool getCanshare()const { return canShare; }
     int getSeats()const { return seats; }
     Tables* getAssignedTable()const{return assignedTable;}
