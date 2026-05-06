@@ -648,7 +648,6 @@ void Restaurant::readyTOcancelled(int id)
 }
 
 
-<<<<<<< HEAD
 void Restaurant::LoadOutputFile(){
 ofstream outFile("output.txt");
 //outFile << "Restaurant";
@@ -707,16 +706,9 @@ outFile <<"average of Tserv of the orders is :"<<(double)tserv/(Finished_orders.
 outFile <<"average of TC of the orders is :"<<(double)tc/(Finished_orders.getCount())<< endl;
 outFile <<"scooters utilization is :"<<(double)SC_utili/(TotalSimulationTime* (NO_Scooters))<< endl;
 outFile <<"chef utilization is :"<<(double)CH_utili/(TotalSimulationTime* (totalChefs))<< endl;
-=======
->>>>>>> acbd6d7 (your message here)
 
 
-
-
-
-
-
-
+}
 void Restaurant::ScooterFailures()
 {
    LinkedQueue<Orders*> temp;
