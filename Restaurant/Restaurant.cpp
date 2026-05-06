@@ -537,7 +537,7 @@ for(int i=0;i<numOfOrders;i++){
     tc=tc+ptr->getTC();
     tw=tw+ptr->getTW();
     tserv=tserv+ptr->getTserv();
-    if (i==numOfOrders-1){TotalSimulationTime=ptr->getFinishTime();}
+    TotalSimulationTime = max(TotalSimulationTime, ptr->getFinishTime());
     if(ptr->getTW()>TH){count++;}
     if(ptr->getType()==ODG ||ptr->getType()==ODN ){
        No_OD++; 
