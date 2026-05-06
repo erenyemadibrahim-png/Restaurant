@@ -71,6 +71,7 @@ public:
     void Print() {
        priNode<T>* curr = head;
        int PRI;
+       if(!curr) cout<<"empty";
 	while (curr){
 		cout<<curr->getItem(PRI)<<",";
 		curr=curr->getNext();

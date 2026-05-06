@@ -58,6 +58,7 @@ public :
 	bool dequeue(T& frntEntry);  
 	bool peek(T& frntEntry)  const;	
 	void Print() const;
+	void Print(int x) const;
 	int getCount() const;
 	~LinkedQueue();
 };
@@ -189,6 +190,21 @@ void LinkedQueue<T>::Print() const {
         curr = curr->getNext();
     }
 }
+
+template <typename T>
+void LinkedQueue<T>::Print(int x) const {
+    if(!frontPtr) { cout << "empty"; return; }
+    Node<T>* curr = frontPtr;
+    while (curr&&x!=0) {
+        cout << curr->getItem();
+        if(curr->getNext()) cout << ", ";
+        curr = curr->getNext();
+		x--;
+    }
+}
+
+
+
 template <typename T>
 int LinkedQueue<T>::getCount() const {
 	return count;

@@ -146,13 +146,14 @@ void Restaurant::releaseScooter(Orders* o)
     }
     else
     {
-        Back_Scooters.enqueue(S,-S->Totaldistance());
+        int returnTime = o->getFinishTime() + o->getdistance() / S->getSpeed(); Back_Scooters.enqueue(S, -returnTime);
     }
     o->setAssignedScooter(NULL);
 }
 
 void Restaurant::assignscooter(Orders* O)
 {
+    if(Free_Scooters.isEmpty()) return;
     Scooters* S = nullptr;
     int pri;
     Free_Scooters.dequeue(S, pri);
@@ -331,201 +332,180 @@ void Restaurant::cookingTOready()
 
 // 
 
+
+
 void Restaurant::readyTOinservice()
 {
+    Orders* o = nullptr;
+    Orders* temp = nullptr;
 
-
-    Orders* o=nullptr; 
-    Orders* temp=nullptr;
-
+    // COMBO orders first
     while(!RDY_COMBO.isEmpty() && !Free_Scooters.isEmpty()) {
         Orders* peek = nullptr;
         RDY_COMBO.peek(peek);
         ComboOrder* co = dynamic_cast<ComboOrder*>(peek);
-
+        if(!co) break;
         if(Free_Scooters.getCount() < co->getNumScootersNeeded()) break;
         if(peek->getReadyTime() > currentTimestep) break;
 
         RDY_COMBO.dequeue(o);
         co = dynamic_cast<ComboOrder*>(o);
-
         assignscooterCombo(co);
 
         int TS = currentTimestep;
         int maxTF = 0;
-
         Scooters** scooters = co->getAssignedScooters();
         for(int i = 0; i < co->getNumScootersAssigned(); i++) {
             int tf = TS + co->getdistance() / scooters[i]->getSpeed();
             if(tf > maxTF) maxTF = tf;
         }
-
         co->setServiceStart(TS);
         co->setFinishTime(maxTF);
         InServ_Orders.enqueue(o, -maxTF);
     }
 
-    while(RDY_OT.peek(temp) && temp->getReadyTime()<currentTimestep){
+    // OT orders
+    while(RDY_OT.peek(temp) && temp->getReadyTime() <= currentTimestep) {
         RDY_OT.dequeue(o);
         FinalizeOT(o);
     }
 
-    LinkedQueue<Orders*> x;
-    while(RDY_OD.peek(temp) && temp->getReadyTime()<=currentTimestep){
-        Tables*t=nullptr;
-
-        if(temp->getCanshare()){
-            Busy_Sharable.peekBestFit(t,temp->getSeats());
-            if(!t) Free_Tables.peekBestFit(t,temp->getSeats());
+    // OD orders
+    LinkedQueue<Orders*> skipped;
+    while(RDY_OD.peek(temp) && temp->getReadyTime() <= currentTimestep) {
+        Tables* t = nullptr;
+        if(temp->getCanshare()) {
+            Busy_Sharable.peekBestFit(t, temp->getSeats());
+            if(!t) Free_Tables.peekBestFit(t, temp->getSeats());
+        } else {
+            Free_Tables.peekBestFit(t, temp->getSeats());
         }
-        else Free_Tables.peekBestFit(t,temp->getSeats());
 
         if(!t) {
+            // no table available, skip this order for now
             RDY_OD.dequeue(o);
-            x.enqueue(o);
+            skipped.enqueue(o);
             break;
         }
-        else{
-            RDY_OD.dequeue(o);
-            assigntable(o);
 
-            int TS = currentTimestep;
-            int TF = currentTimestep + o->getDuration();
+        RDY_OD.dequeue(o);
+assigntable(o);
 
-            o->setFinishTime(TF);
-            o->setServiceStart(TS);
+if(!o->getAssignedTable()) {
+    // table assignment failed, put back
+    skipped.enqueue(o);
+    break;
+}
 
-            InServ_Orders.enqueue(o, -TF);
+int TS = currentTimestep;
+int TF = TS + o->getDuration();
+o->setServiceStart(TS);
+o->setFinishTime(TF);
+InServ_Orders.enqueue(o, -TF);
+    }
+
+    // put skipped OD orders back at front
+    while(!skipped.isEmpty()) {
+        Orders* p;
+        skipped.dequeue(p);
+        // rebuild RDY_OD with skipped at front
+        LinkedQueue<Orders*> rest;
+        while(!RDY_OD.isEmpty()) {
+            Orders* q;
+            RDY_OD.dequeue(q);
+            rest.enqueue(q);
+        }
+        RDY_OD.enqueue(p);
+        while(!rest.isEmpty()) {
+            Orders* q;
+            rest.dequeue(q);
+            RDY_OD.enqueue(q);
         }
     }
 
-    if(!x.isEmpty()){
-        Orders*p;
-        LinkedQueue<Orders*> c;
-
-        while(!RDY_OD.isEmpty()){
-            RDY_OD.dequeue(p);
-            c.enqueue(p);
-        }
-        while(!x.isEmpty()){
-            x.dequeue(p);
-            RDY_OD.enqueue(p);
-        }
-        while(!c.isEmpty()){
-            c.dequeue(p);
-            RDY_OD.enqueue(p);
-        }
-    }
-
-    //ov
-
+    // OV orders — move overwait OVG to separate list
     LinkedQueue<Orders*> normalOV;
-
-    while(RDY_ov.dequeue(temp)){
-        if(temp->getType()== OVG && currentTimestep - temp->getReadyTime() > TH){
+    while(RDY_ov.dequeue(temp)) {
+        if(temp->getType() == OVG && currentTimestep - temp->getReadyTime() > TH) {
             int pri = currentTimestep - temp->getRequestTime();
             Overwait_OVG.enqueue(temp, pri);
-        }
-        else{
+        } else {
             normalOV.enqueue(temp);
         }
     }
-
-    while(normalOV.dequeue(temp)){
+    while(normalOV.dequeue(temp)) {
         RDY_ov.enqueue(temp);
     }
 
+    // Overwait OVG first (highest priority)
     int pri;
-
-
-    while (!Free_Scooters.isEmpty() && Overwait_OVG.peek(temp, pri))
-    {
+    while(!Free_Scooters.isEmpty() && Overwait_OVG.peek(temp, pri)) {
         if(temp->getReadyTime() > currentTimestep) break;
-
         Overwait_OVG.dequeue(o, pri);
-
         assignscooter(o);
-
+        if(!o->getAssignedScooter()) {
+            Overwait_OVG.enqueue(o, currentTimestep - o->getRequestTime());
+            break;
+        }
         int TS = currentTimestep;
         int TF = TS + o->getdistance() / o->getAssignedScooter()->getSpeed();
-
         o->setServiceStart(TS);
         o->setFinishTime(TF);
-
         InServ_Orders.enqueue(o, -TF);
     }
 
-    LinkedQueue<Orders*> tempqueue;
-
-    while (!Free_Scooters.isEmpty() && RDY_ov.peek(temp) && temp->getReadyTime() <= currentTimestep)
-    {   
+    // OVC first, then OVN/OVG
+    LinkedQueue<Orders*> nonOVC;
+    while(RDY_ov.peek(temp) && temp->getReadyTime() <= currentTimestep) {
         RDY_ov.dequeue(o);
-
-        if (o->getType() == OVC)
-        {
+        if(o->getType() == OVC) {
+            if(Free_Scooters.isEmpty()) {
+                nonOVC.enqueue(o); // treat as non-priority if no scooter
+                break;
+            }
             assignscooter(o);
-
+            if(!o->getAssignedScooter()) {
+                nonOVC.enqueue(o);
+                break;
+            }
             int TS = currentTimestep;
             int TF = TS + o->getdistance() / o->getAssignedScooter()->getSpeed();
-
             o->setServiceStart(TS);
             o->setFinishTime(TF);
-
             InServ_Orders.enqueue(o, -TF);
-        }
-        else
-        {
-            tempqueue.enqueue(o);
-        }
-
-        while (!Free_Scooters.isEmpty() && !tempqueue.isEmpty())
-        {
-            tempqueue.dequeue(o);
-
-            assignscooter(o);
-
-            int TS = currentTimestep;
-            int TF = TS + o->getdistance() / o->getAssignedScooter()->getSpeed();
-
-            o->setServiceStart(TS);
-            o->setFinishTime(TF);
-
-            InServ_Orders.enqueue(o, -TF);
-        }
-
-        if (tempqueue.peek(o))
-        {
-            while (!RDY_ov.isEmpty())
-            {
-                RDY_ov.dequeue(o);
-                tempqueue.enqueue(o);
-            }
-            while (!tempqueue.isEmpty())
-            {
-                tempqueue.dequeue(o);
-                RDY_ov.enqueue(o);
-            }
-        }
-
-    
-        if(o && o->getAssignedScooter()){
-            Scooters* S = o->getAssignedScooter();
-
-            if (rand() % 100 < 3) {
-                S->setItWillFail(true);
-
-                int fDist = 1 + (rand() % (o->getdistance() - 1));
-                S->setfaildistance(fDist);
-
-                S->setfailtime(currentTimestep + (fDist / S->getSpeed()));
-            }
-            else {
-                S->setItWillFail(false);
-            }
+        } else {
+            nonOVC.enqueue(o);
         }
     }
-}
 
+    // now assign scooters to OVN/OVG
+    while(!Free_Scooters.isEmpty() && !nonOVC.isEmpty()) {
+        nonOVC.dequeue(o);
+        assignscooter(o);
+        if(!o->getAssignedScooter()) {
+            // put back and stop
+            LinkedQueue<Orders*> reinsert;
+            reinsert.enqueue(o);
+            while(!nonOVC.isEmpty()) {
+                Orders* q; nonOVC.dequeue(q); reinsert.enqueue(q);
+            }
+            while(!reinsert.isEmpty()) {
+                Orders* q; reinsert.dequeue(q); RDY_ov.enqueue(q);
+            }
+            break;
+        }
+        int TS = currentTimestep;
+        int TF = TS + o->getdistance() / o->getAssignedScooter()->getSpeed();
+        o->setServiceStart(TS);
+        o->setFinishTime(TF);
+        InServ_Orders.enqueue(o, -TF);
+    }
+
+    // put remaining non-OVC back into RDY_ov
+    while(!nonOVC.isEmpty()) {
+        Orders* q; nonOVC.dequeue(q); RDY_ov.enqueue(q);
+    }
+}
 
 
 
@@ -546,13 +526,13 @@ void Restaurant::inserviceTofinished(){
         }
         else if(temp->getType()==OT){
             if(temp->getFinishTime() <= currentTimestep)
-                Finished_orders.enqueue(temp);
+                Finished_orders.push(temp);
             else
                 notDone.enqueue(temp);
         }
         else if(temp->getType()==COMBO){
             if(temp->getFinishTime() <= currentTimestep)
-                Finished_orders.enqueue(temp);
+                Finished_orders.push(temp);
             else
                 notDone.enqueue(temp);
         }
@@ -606,7 +586,7 @@ void Restaurant::LoadOutputFile(){
 
     for(int i=0; i<numOfOrders; i++){
         Orders* ptr;
-        Finished_orders.dequeue(ptr);
+        Finished_orders.pop(ptr);
         ti += ptr->getTI();
         tc += ptr->getTC();
         tw += ptr->getTW();
@@ -624,6 +604,7 @@ void Restaurant::LoadOutputFile(){
         else if(ptr->getType()==OT){
             No_OT++;
         }
+        else if(ptr->getType()==OT || ptr->getType()==OVN || ptr->getType()==OVC) { CH_utili += ptr->getTC(); }
         else if(ptr->getType()==COMBO){
             No_COMBO++;
             ComboOrder* co = dynamic_cast<ComboOrder*>(ptr);
@@ -634,7 +615,7 @@ void Restaurant::LoadOutputFile(){
         }
 
         ptr->printToFile(outFile);
-        Finished_orders.enqueue(ptr);
+        Finished_orders.push(ptr);
     }
 
     outFile << "total number of orders is: " << numOfOrders + numCancelled << endl;
@@ -674,54 +655,57 @@ void Restaurant::LoadOutputFile(){
 
 void Restaurant::ScooterFailures()
 {
-   LinkedQueue<Orders*> temp;
-   Orders* O;
-   int pri;
+    LinkedQueue<Orders*> temp;
+    Orders* O;
+    int pri;
 
-   while (InServ_Orders.peek(O, pri)) 
-   {
-       InServ_Orders.dequeue(O, pri);
+    while (InServ_Orders.peek(O, pri))
+    {
+        InServ_Orders.dequeue(O, pri);
+        Scooters* S = O->getAssignedScooter();
+        if (S&&(O->getType() == OVC || O->getType() == OVG || O->getType() == OVN) &&S->getItWillFail() &&
+            S->getfailtime() <= currentTimestep)
+        {
+            Scooters* failedS = O->getAssignedScooter();
+            int failDist = S->getfaildistance();
+            int remaining = O->getdistance() - failDist;
 
-       if ((O->getType() == OVC || O->getType() == OVG || O->getType() == OVN )&&  O->getAssignedScooter()->getItWillFail() &&
-           O->getAssignedScooter()->getfailtime() <= currentTimestep)
-       {
-           Scooters* failedS = O->getAssignedScooter();
-           int failDist = O->getAssignedScooter()->getfaildistance();
-           int remaining = O->getdistance() - failDist;
+            if (!Free_Scooters.isEmpty())
+            {
+                Scooters* rescueS = nullptr;
+                int p;
+                Free_Scooters.dequeue(rescueS, p);
 
-           if (!Free_Scooters.isEmpty())
-           {
-               Scooters* rescueS = nullptr;
-               int p;
-               Free_Scooters.dequeue(rescueS, p);
+                int returnTime = currentTimestep + (failDist / failedS->getSpeed()) * 2;
+                Back_Scooters.enqueue(failedS, -returnTime);
 
-               int returnTime = currentTimestep +( failDist / failedS->getSpeed() )*2;
-               Back_Scooters.enqueue(failedS, returnTime);
+                int timeToFinish = currentTimestep + failDist / rescueS->getSpeed() + remaining / rescueS->getSpeed();
 
-               int timeToFinish = currentTimestep + O->getdistance() / rescueS->getSpeed();
+                O->setAssignedScooter(rescueS);
+                O->setFinishTime(timeToFinish);
 
-               O->setAssignedScooter(rescueS);
-               O->setFinishTime(timeToFinish);
+                rescueS->setIsRescue(true); // ADD THIS
+                Rescue_Scooters.enqueue(rescueS);
+                temp.enqueue(O);
+            }
+            else
+            {
+                temp.enqueue(O);
+            }
 
-               Rescue_Scooters.enqueue(rescueS);
-               temp.enqueue(O);
-           }
-           else
-           {
-               temp.enqueue(O);
-           }
-           
-       }
-       else {
-           temp.enqueue(O); 
-       }
-   }
+        }
+        else {
+            temp.enqueue(O);
+        }
+    }
 
-   while (!temp.isEmpty()) {
-       temp.dequeue(O);
-       InServ_Orders.enqueue(O,-O->getFinishTime());
-   }
+    while (!temp.isEmpty()) {
+        temp.dequeue(O);
+        InServ_Orders.enqueue(O,- O->getFinishTime());
+    }
 }
+
+
 
 void Restaurant::checkScooterLists() 
 {
@@ -729,39 +713,49 @@ void Restaurant::checkScooterLists()
     int readyT;
     while (Back_Scooters.peek(S, readyT))
     {
-        if (readyT <= currentTimestep)
+        if (-readyT <= currentTimestep)
         {
             Back_Scooters.dequeue(S, readyT);
-            if (S->Need_Maint())
-            {
-                S->setMaintEndTime( currentTimestep + S->getMaint_Dur());
+            if(S->getIsRescue()){
+                Rescue_Scooters.dequeue(S); 
+                S->setIsRescue(false);
+            }
+            if (S->Need_Maint()){
+                S->setMaintEndTime(currentTimestep + S->getMaint_Dur());
                 Maint_Scooters.enqueue(S);
             }
             else
                 Free_Scooters.enqueue(S, -S->Totaldistance());
         }
-        else
-            break;
+        else break;
     }
- 
-    while (Maint_Scooters.peek(S))
+
+    
+    int maintCount = Maint_Scooters.getCount();
+    for(int i = 0; i < maintCount; i++)
     {
+        Maint_Scooters.dequeue(S);
         if (S->getMaintEndTime() <= currentTimestep)
         {
-            Maint_Scooters.dequeue(S);
-            S->AfterMaint(); // reset maintenance counter
-            Free_Scooters.enqueue(S, -S->Totaldistance()); // negative because priqueue is descending not ascending
+            S->AfterMaint();
+            Free_Scooters.enqueue(S, -S->Totaldistance());
         }
         else
-            break;
+        {
+            Maint_Scooters.enqueue(S); // put back
+        }
     }
 }
+
+
+
+
 
 bool Restaurant::Check_finished_OV(Orders*o){
      if(o->getFinishTime()<=currentTimestep){
     releaseScooter(o);
-    o->setFinishTime(currentTimestep);
-    Finished_orders.enqueue(o);
+   // o->setFinishTime(currentTimestep);
+    Finished_orders.push(o);
     return true;
     }
     return false;
@@ -769,8 +763,8 @@ bool Restaurant::Check_finished_OV(Orders*o){
 bool Restaurant::Check_finished_OD(Orders*o){
     if(o->getFinishTime()<=currentTimestep){
     releaseTable(o);
-    o->setFinishTime(currentTimestep);
-    Finished_orders.enqueue(o);
+   // o->setFinishTime(currentTimestep);
+    Finished_orders.push(o);
     return true;
     }
     return false;
@@ -975,17 +969,17 @@ void Restaurant::runSim()
   
     if (currentMode == 2) {
         ui.printSilentStart();    }
-
-   
-    while (!Actions_List.isEmpty() || !Pend_OVG.isEmpty() ||
-           !pend_OVC.isEmpty() || !Pend_OVN.isEmpty() ||
-           !Pend_ODG.isEmpty() || !Pend_ODN.isEmpty() || !Pend_OT.isEmpty() ||
-           !RDY_OD.isEmpty() || !RDY_OT.isEmpty() || !RDY_ov.isEmpty() ||
-           !cook_Ords.isEmpty() || !InServ_Orders.isEmpty() || !Pend_COMBO.isEmpty())
+    while (!Actions_List.isEmpty()   || !Pend_OVG.isEmpty()  ||
+       !pend_OVC.isEmpty()        || !Pend_OVN.isEmpty()  ||
+       !Pend_ODG.isEmpty()        || !Pend_ODN.isEmpty()  || !Pend_OT.isEmpty()  ||
+       !RDY_OD.isEmpty()          || !RDY_OT.isEmpty()    || !RDY_ov.isEmpty()   ||
+       !cook_Ords.isEmpty()       || !InServ_Orders.isEmpty() || !Pend_COMBO.isEmpty() ||
+       !Back_Scooters.isEmpty()   || !Maint_Scooters.isEmpty() || !RDY_COMBO.isEmpty() ||
+       !Overwait_OVG.isEmpty())
     {
         currentTimestep++;
 
-       
+
         MovFromActionList();      
         checkScooterLists();      
         inserviceTofinished();    
@@ -999,6 +993,7 @@ void Restaurant::runSim()
         {
             PrintCurrentStatus(); 
         }
+        
     }
 
    

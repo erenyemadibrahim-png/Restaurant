@@ -22,13 +22,13 @@ void UI::waitForKey() {
 }
 void UI::printActions(LinkedQueue<Action*>& actions) {
     cout << "=============== Actions List ================" << endl;
-    actions.Print();
+    actions.Print(10);
 }
 void UI::printPending(Pend_OVC& p, LinkedQueue<Orders*>& p_OT,LinkedQueue<Orders*>& p_OVN , priQueue<Orders*>& P_OVG,LinkedQueue<Orders*>&P_ODG,LinkedQueue<Orders*>&P_ODN, LinkedQueue<Orders*>& P_COMBO) {
     cout << "------------- Pending Orders IDs ---------------------" << endl;
      cout << P_COMBO.getCount() << " COMBO: "; P_COMBO.Print(); cout << endl;
     cout << p.getCount() << " OVC: "; 
-    p.Print_OVC(); cout << endl;
+    p.Print_OVC(); 
     cout << p_OT.getCount() << " OT: "; 
     p_OT.Print(); cout << endl;
     cout << p_OVN.getCount() << " OVN: "; 
@@ -100,7 +100,7 @@ void UI::printCancelled_orders(LinkedQueue<Orders*>& CO) {
     cout<<endl;
 }
 
-void UI::printFinished_orders(LinkedQueue<Orders*>& FO) {
+void UI::printFinished_orders(ArrayStack<Orders*>& FO) {
    cout << "------------- Finished orders IDs----------------------------" << endl;
    cout<<FO.getCount()<<" Orders:";
    FO.Print();

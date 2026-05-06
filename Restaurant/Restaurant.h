@@ -11,6 +11,7 @@
 #include "derived_ds/Fit_Tables.h"
 #include "derived_ds/RDY_OV.h"
 #include "UI.h"
+#include "derived_ds/ArrayStack.h"
 #include "Action.h"
 #include <iostream>
 using namespace std;
@@ -37,7 +38,7 @@ class Restaurant{
 
     priQueue<Orders*> InServ_Orders;
     LinkedQueue<Orders*> Cancelled_orders;
-    LinkedQueue<Orders*> Finished_orders;
+    ArrayStack<Orders*> Finished_orders;
     Cook_Ords cook_Ords;
 
     priQueue<Orders*> Overwait_OVG;
@@ -97,6 +98,7 @@ void LoadInputFile();
 void MovFromActionList();
 void LoadOutputFile();
 
+void BackToMaintenance();
 
 void PrintCurrentStatus();
 
