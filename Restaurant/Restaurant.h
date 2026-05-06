@@ -98,5 +98,8 @@ void MovFromActionList();
 void LoadOutputFile();
 
 
+void PrintCurrentStatus();
+
+
 void runSim();
 };

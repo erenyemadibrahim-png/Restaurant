@@ -31,7 +31,8 @@ public:
     void printFinished_orders(LinkedQueue<Orders*>& FO);
     void printActions(LinkedQueue<Action*>& actions);
     void printAvalibale_ChefsID (LinkedQueue<Chefs*>& CS , LinkedQueue<Chefs*>& CN);
-    
+    void printSilentStart();
+    void printSilentEnd();
 
     
 };

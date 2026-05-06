@@ -8,6 +8,13 @@ int UI::getMode() {
     cin.ignore();
     return mode;
 }
+void UI::printSilentStart() {
+    cout << "Simulation Starts in Silent mode ..." << endl;
+}
+
+void UI::printSilentEnd() {
+    cout << "Simulation ends, Output file created" << endl;
+}
 
 void UI::waitForKey() {
     cout << "PRESS ANY KEY TO MOVE TO NEXT STEP !" << endl;
