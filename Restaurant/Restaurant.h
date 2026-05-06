@@ -49,7 +49,7 @@ class Restaurant{
     LinkedQueue<Action*> Actions_List;
     UI ui; 
 
-    int currentTimestep , TH;
+    int currentTimestep , TH ,TotalSimulationTime ,NO_Scooters;
 public:
 
 //chef management
@@ -91,6 +91,7 @@ void cancelOrderByID(int id);
 
 void LoadInputFile();
 void MovFromActionList();
+void LoadOutputFile();
 
 
 void runSim();

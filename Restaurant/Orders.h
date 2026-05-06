@@ -55,6 +55,11 @@ public:
     {
       return distance;
     }
+    int getTA(){
+        return TA;
+    }
+    
+
 
     Chefs* getAssignedChef()const{return assignedChef;}
     void setAssignedChef(Chefs* c) { assignedChef = c; }
@@ -114,8 +119,19 @@ void printToFile(ostream& out) const {
         << (TR-TA)+(TA-TQ)+(TS-TR) // Tw
         << endl;
 }
-
-
+//TF  ID  TQ  TA  TR  TS  Ti  TC  Tw  Tserv
+int getTW(){
+return (TR-TA)+(TA-TQ)+(TS-TR);
+}
+int getTI(){
+return (TA-TQ)+(TS-TR);
+}
+int getTC(){
+return (TR-TA);
+}
+int getTserv(){
+return (TF-TS);
+}
 virtual ~Orders() {}
     
 };

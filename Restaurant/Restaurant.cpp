@@ -519,6 +519,67 @@ void Restaurant::ScooterFailures()
     }
 
 }
+void Restaurant::LoadOutputFile(){
+ofstream outFile("output.txt");
+//outFile << "Restaurant";
+outFile << "Restaurant Output\n";
+//TF  ID  TQ  TA  TR  TS  Ti  TC  Tw  Tserv
+int numOfOrders=Finished_orders.getCount();
+int No_OD=0 ,No_OT=0 ,No_OV=0;
+int ti=0 ,tc=0,tw=0,tserv=0;
+int count=0;
+int SC_utili=0 ,CH_utili=0;
+int totalChefs=Free_CS.getCount()+Free_CN.getCount();
+for(int i=0;i<numOfOrders;i++){
+    Orders * ptr;
+    Finished_orders.dequeue(ptr);
+    ti=ti+ptr->getTI();
+    tc=tc+ptr->getTC();
+    tw=tw+ptr->getTW();
+    tserv=tserv+ptr->getTserv();
+    if (i==numOfOrders-1){TotalSimulationTime=ptr->getFinishTime();}
+    if(ptr->getTW()>TH){count++;}
+    if(ptr->getType()==ODG ||ptr->getType()==ODN ){
+       No_OD++; 
+       CH_utili=CH_utili+ptr->getTC();
+    }
+   else if(ptr->getType()==OVC ||ptr->getType()==OVN ||ptr->getType()==OVG ){
+       No_OV++; 
+       SC_utili=SC_utili+ptr->getTserv();
+    }
+   else if(ptr->getType()==OT){
+       No_OT++; 
+    }
+    ptr->printToFile(outFile);
+    Finished_orders.enqueue(ptr);
+}
+outFile <<"total number of orders is:"<<Finished_orders.getCount()+Cancelled_orders.getCount()<<endl;
+outFile <<" number of OD orders is:"<<No_OD<<endl;
+outFile <<" number of OT orders is:"<<No_OT<<endl;
+outFile <<" number of OV orders is:"<<No_OV<<endl;
+outFile <<" total number of chefs is:"<<totalChefs<<endl;
+outFile <<" The number of Special chefs is:"<<Free_CS.getCount()<<endl;
+outFile <<" The number of normal chefs is:"<<Free_CN.getCount()<<endl;
+outFile <<"total number of scooters is:"<<NO_Scooters<<endl;
+outFile <<" The number of free scooters is:"<<Free_Scooters.getCount()<<endl;
+outFile <<" The number of back scooters is:"<<Back_Scooters.getCount()<<endl;
+outFile <<" The number of maint scooters is:"<<Maint_Scooters.getCount()<<endl;
+outFile <<" The number of rescue scooters is:"<<Rescue_Scooters.getCount()<<endl;
+double per = (double)Finished_orders.getCount() /(Finished_orders.getCount()+Cancelled_orders.getCount()) * 100;
+outFile <<" percentage of finished orders:"<<per<<endl;
+per = (double)Cancelled_orders.getCount() /(Finished_orders.getCount()+Cancelled_orders.getCount()) * 100 ;
+outFile <<" percentage of Cancelled orders:"<<per<< endl;
+per = (double)count / Finished_orders.getCount() * 100;
+outFile <<" percentage of overwait orders:"<<per<< endl;
+outFile <<"average of TI of the orders is :"<<(double)ti/(Finished_orders.getCount())<< endl;
+outFile <<"average of TW of the orders is :"<<(double)tw/(Finished_orders.getCount())<< endl;
+outFile <<"average of Tserv of the orders is :"<<(double)tserv/(Finished_orders.getCount())<< endl;
+outFile <<"average of TC of the orders is :"<<(double)tc/(Finished_orders.getCount())<< endl;
+outFile <<"scooters utilization is :"<<(double)SC_utili/(TotalSimulationTime* (NO_Scooters))<< endl;
+outFile <<"chef utilization is :"<<(double)CH_utili/(TotalSimulationTime* (totalChefs))<< endl;
+
+
+}
 //void Restaurant::ScooterFailures()
 //{
 //    LinkedQueue<Orders*> temp;
@@ -673,7 +734,7 @@ ifstream inFile("input.txt");
         Chefs *ch=new Chefs(i,CS,CS_speed);
         Free_CS.enqueue(ch);
     }
-    int NO_Scooters ,Scooter_Speed ,MAIN_ORDS , MAIN_DUR;
+    int  Scooter_Speed ,MAIN_ORDS , MAIN_DUR;
     inFile>>NO_Scooters>>Scooter_Speed;
     inFile>>MAIN_ORDS>>MAIN_DUR;
     for(int j=1;j<=NO_Scooters;j++){
