@@ -28,6 +28,8 @@ class Restaurant{
     LinkedQueue<Orders*>Pend_OT;
     LinkedQueue<Orders*>Pend_COMBO;
 
+
+
     LinkedQueue<Orders*> RDY_OD;
     LinkedQueue<Orders*> RDY_OT;
     RDY_OV RDY_ov;
@@ -37,6 +39,8 @@ class Restaurant{
     LinkedQueue<Orders*> Cancelled_orders;
     LinkedQueue<Orders*> Finished_orders;
     Cook_Ords cook_Ords;
+
+    priQueue<Orders*> Overwait_OVG;
 
     priQueue<Scooters*> Free_Scooters;
     priQueue<Scooters*> Back_Scooters;

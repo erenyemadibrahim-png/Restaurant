@@ -10,12 +10,14 @@ private:
     int numScootersNeeded;
     int numChefsAssigned;
     int numScootersAssigned;
+    int numChefsUsed;    
+    int numScootersUsed; 
 
 public:
     ComboOrder(int id, int sz, int pr, int Q, int dist, int nChefs, int nScooters)
         : Orders(id, COMBO, sz, pr, Q, dist),
           numChefsNeeded(nChefs), numScootersNeeded(nScooters),
-          numChefsAssigned(0), numScootersAssigned(0)
+          numChefsAssigned(0), numScootersAssigned(0),numChefsUsed(0), numScootersUsed(0)
     {
         for(int i = 0; i < 4; i++){
             assignedChefs[i]    = nullptr;
@@ -76,7 +78,12 @@ public:
         }
         out << "] ,";
     }
-
+    void saveCounts() {
+    numChefsUsed = numChefsAssigned;
+    numScootersUsed = numScootersAssigned;
+    }
+    int getNumChefsUsed()    const { return numChefsUsed; }
+    int getNumScootersUsed() const { return numScootersUsed; }
     // Output file line — same format as base, Tserv = TF - TS
     void printToFile(ostream& out) const {
         out << TF << " " << ID << " " << TQ << " "

@@ -5,5 +5,6 @@ using namespace std;
 
 int main() {
     Restaurant r;
+    r.runSim();
     return 0;
 }
