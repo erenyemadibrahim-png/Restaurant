@@ -413,7 +413,6 @@ void Restaurant::readyTOinservice()
     while (!Free_Scooters.isEmpty() && RDY_ov.peek(temp) && temp->getReadyTime() <= currentTimestep)
     {   
         Orders*o;
-        RDY_ov.dequeue(o);
         Scooters* S = o->getAssignedScooter();
         if (rand() % 100 < 3) {
             S->setItWillFail(true);
@@ -499,6 +498,10 @@ void Restaurant::inserviceTofinished()
             }
             else break;
         }
+        else if(temp->getType()==COMBO){
+            InServ_Orders.dequeue(temp,pri);
+            Finished_orders.enqueue(temp);
+        }
         else break;
     }
 }
@@ -531,17 +534,7 @@ void Restaurant::readyTOcancelled(int id)
     }
 }
 
-void Restaurant::ScooterFailures()
-{
-    Scooters* S;
-    Orders* O;
-    int pri;
-    while (InServ_Orders.peek(O,pri)&& O->getAssignedScooter()->getfailtime()==currentTimestep)
-    {
-        Free_Scooters.dequeue(S,pri);
-    }
 
-}
 void Restaurant::LoadOutputFile(){
 ofstream outFile("output.txt");
 //outFile << "Restaurant";
@@ -725,6 +718,7 @@ void Restaurant::addPendingOrder(Orders* o)
     if(o->getType()==ODG) Pend_ODG.enqueue(o);
     if(o->getType()==ODN) Pend_ODN.enqueue(o);
     if(o->getType()==OT) Pend_OT.enqueue(o);
+    if(o->getType()==COMBO) Pend_COMBO.enqueue(o);
 
 }
 
@@ -848,6 +842,7 @@ ifstream inFile("input.txt");
                 inFile >> type >> tq >> id >> s >> p >> DIS >> nChefs >> nScooters;
                  
                 RequestAction* ac = new RequestAction(tq, id, COMBO, s, p, 0, 0, false, DIS, nChefs, nScooters);
+                Actions_List.enqueue(ac);
                 continue;
             }
         
@@ -885,7 +880,7 @@ void Restaurant::runSim()
        !pend_OVC.isEmpty() || !Pend_OVN.isEmpty() ||
        !Pend_ODG.isEmpty() || !Pend_ODN.isEmpty() || !Pend_OT.isEmpty() ||
        !RDY_OD.isEmpty() || !RDY_OT.isEmpty() || !RDY_ov.isEmpty() ||
-       !cook_Ords.isEmpty() || !InServ_Orders.isEmpty())
+       !cook_Ords.isEmpty() || !InServ_Orders.isEmpty()||!Pend_COMBO.isEmpty())
    {
        currentTimestep++;
 
