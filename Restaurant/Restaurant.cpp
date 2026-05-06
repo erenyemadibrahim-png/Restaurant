@@ -365,7 +365,9 @@ void Restaurant::readyTOinservice()
     
 
     // OD assign table
+    LinkedQueue<Orders*> x;
     while(RDY_OD.peek(temp) && temp->getReadyTime()<=currentTimestep){
+        
         Tables*t=nullptr;
         if(temp->getCanshare()){
             Busy_Sharable.peekBestFit(t,temp->getSeats());
@@ -373,7 +375,10 @@ void Restaurant::readyTOinservice()
         }
         else Free_Tables.peekBestFit(t,temp->getSeats());
 
-        if(!t) break;
+        if(!t) {
+            RDY_OD.dequeue(o);
+            x.enqueue(o);
+        }
 
         RDY_OD.dequeue(o);
         assigntable(o);
@@ -384,7 +389,22 @@ void Restaurant::readyTOinservice()
         o->setServiceStart(TS);
         InServ_Orders.enqueue(o, TF);
     }
-
+    if(!x.isEmpty()){
+        Orders*p;
+        LinkedQueue<Orders*> c;
+        while(!RDY_OD.isEmpty()){
+            RDY_OD.dequeue(p);
+            c.enqueue(p);
+        }
+        while(!x.isEmpty()){
+            x.dequeue(p);
+            RDY_OD.enqueue(p);
+        }
+        while(!c.isEmpty()){
+            c.dequeue(p);
+            RDY_OD.enqueue(p);
+        }
+    }
 
      // OV assign scooter
      /////assign scooter i think shouldnt do all of this
@@ -693,7 +713,16 @@ void Restaurant::FinalizeOT(Orders*o){
 
 void Restaurant::addPendingOrder(Orders* o)
 {
-    
+    if(o->getType()==OVC) pend_OVC.enqueue(o);
+    if(o->getType()==OVG) {
+        int pri=o->getprice()*6+o->getdistance()*3+o->getSize()*1;
+        Pend_OVG.enqueue(o,pri);
+    }
+    if(o->getType()==OVN) Pend_OVN.enqueue(o);
+    if(o->getType()==ODG) Pend_ODG.enqueue(o);
+    if(o->getType()==ODN) Pend_ODN.enqueue(o);
+    if(o->getType()==OT) Pend_OT.enqueue(o);
+
 }
 
 void Restaurant::cancelOrderByID(int id)
@@ -846,38 +875,38 @@ else{break;}
 }
 return;
 }
-//void Restaurant::runSim()
-//{
-//    LoadInputFile();
-//    while (!Actions_List.isEmpty() || !Pend_OVG.isEmpty() ||
-//        !pend_OVC.isEmpty() || !Pend_OVN.isEmpty() ||
-//        !Pend_ODG.isEmpty() || !Pend_ODN.isEmpty() || !Pend_OT.isEmpty() ||
-//        !RDY_OD.isEmpty() || !RDY_OT.isEmpty() || !RDY_ov.isEmpty() ||
-//        !cook_Ords.isEmpty() || !InServ_Orders.isEmpty())
-//    {
-//        currentTimestep++;
-//
-//        while (!Actions_List.isEmpty())
-//        {
-//            MovFromActionList();
-//        }
-//
-//        pendingTOcooking();           
-//
-//        cookingTOready();
-//
-//        readyTOinservice();   
-//        
-//        inserviceTofinished(); 
-//        
-//        Check_finished_OV();
-//        
-//        Check_finished_OD();
-//  
-//        checkScooterLists();         
-//
-//        ScooterFailures();
-// 
-//    }
-//    OutputFile();
-//}
+void Restaurant::runSim()
+{
+   LoadInputFile();
+   while (!Actions_List.isEmpty() || !Pend_OVG.isEmpty() ||
+       !pend_OVC.isEmpty() || !Pend_OVN.isEmpty() ||
+       !Pend_ODG.isEmpty() || !Pend_ODN.isEmpty() || !Pend_OT.isEmpty() ||
+       !RDY_OD.isEmpty() || !RDY_OT.isEmpty() || !RDY_ov.isEmpty() ||
+       !cook_Ords.isEmpty() || !InServ_Orders.isEmpty())
+   {
+       currentTimestep++;
+
+       while (!Actions_List.isEmpty())
+       {
+           MovFromActionList();
+       }
+
+       pendingTOcooking();           
+
+       cookingTOready();
+
+       readyTOinservice();   
+       
+       inserviceTofinished(); 
+       
+    //    Check_finished_OV();
+       
+    //    Check_finished_OD();
+ 
+       checkScooterLists();         
+
+       ScooterFailures();
+
+   }
+   LoadOutputFile();
+}
