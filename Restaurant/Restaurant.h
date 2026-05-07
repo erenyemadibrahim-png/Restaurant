@@ -38,7 +38,7 @@ class Restaurant{
 
     priQueue<Orders*> InServ_Orders;
     LinkedQueue<Orders*> Cancelled_orders;
-    ArrayStack<Orders*> Finished_orders;
+    LinkedQueue<Orders*> Finished_orders;
     Cook_Ords cook_Ords;
 
     priQueue<Orders*> Overwait_OVG;
@@ -98,7 +98,7 @@ void LoadInputFile();
 void MovFromActionList();
 void LoadOutputFile();
 
-void BackToMaintenance();
+
 
 void PrintCurrentStatus();
 

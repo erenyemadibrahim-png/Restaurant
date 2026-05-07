@@ -29,7 +29,7 @@ public:
     void printMaint_Scooters(LinkedQueue<Scooters*>& M);
     void printBack_Scooters(priQueue<Scooters*>& B);
     void printCancelled_orders(LinkedQueue<Orders*>& CO);
-    void printFinished_orders(ArrayStack<Orders*>& FO);
+    void printFinished_orders(LinkedQueue<Orders*>& FO);
     void printActions(LinkedQueue<Action*>& actions);
     void printAvalibale_ChefsID (LinkedQueue<Chefs*>& CS , LinkedQueue<Chefs*>& CN);
     void printSilentStart();

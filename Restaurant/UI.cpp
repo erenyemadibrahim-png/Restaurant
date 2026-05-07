@@ -100,7 +100,7 @@ void UI::printCancelled_orders(LinkedQueue<Orders*>& CO) {
     cout<<endl;
 }
 
-void UI::printFinished_orders(ArrayStack<Orders*>& FO) {
+void UI::printFinished_orders(LinkedQueue<Orders*>& FO) {
    cout << "------------- Finished orders IDs----------------------------" << endl;
    cout<<FO.getCount()<<" Orders:";
    FO.Print();
