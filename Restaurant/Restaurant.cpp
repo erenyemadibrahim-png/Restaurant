@@ -631,8 +631,9 @@ void Restaurant::ScooterFailures()
                int p;
                Free_Scooters.dequeue(rescueS, p);
 
-               int returnTime = currentTimestep +( failDist / failedS->getSpeed() )*2;
-               Back_Scooters.enqueue(failedS, returnTime);
+               //int returnTime = currentTimestep +( failDist / failedS->getSpeed() )*2;
+             
+               Back_Scooters.enqueue(failedS,- failDist);
 
                int timeToFinish = currentTimestep + O->getdistance() / rescueS->getSpeed();
 
