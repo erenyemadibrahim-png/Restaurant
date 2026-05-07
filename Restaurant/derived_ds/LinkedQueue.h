@@ -201,6 +201,7 @@ void LinkedQueue<T>::Print(int x) const {
         curr = curr->getNext();
 		x--;
     }
+	cout << endl;
 }
 
 

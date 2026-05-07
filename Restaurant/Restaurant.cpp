@@ -751,7 +751,7 @@ void Restaurant::cancelOrderByID(int id)
 }
 
 void Restaurant::LoadInputFile(){
-ifstream inFile("input6.txt");  
+ifstream inFile("input1.txt");  
 
     if (!inFile) {
         cout << "Error: file not found!" << endl;
